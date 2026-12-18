@@ -42,6 +42,33 @@ def create_form_version(
     return {"id": str(form.id), "name": form.name, "version": form.version, "status": form.status}
 
 
+@router.get("/forms")
+def list_form_versions(
+    status_filter: str | None = Query(default=None, alias="status"),
+    context: ClinicContext = Depends(require_clinic_roles(*INTAKE_ROLES)),
+    db: Session = Depends(get_db),
+):
+    query = db.query(IntakeForm).filter(
+        IntakeForm.organization_id == context.organization_id
+    )
+    if status_filter:
+        if status_filter not in {"draft", "active", "inactive"}:
+            raise HTTPException(status_code=422, detail="Invalid form status filter")
+        query = query.filter(IntakeForm.status == status_filter)
+    rows = query.order_by(IntakeForm.name.asc(), IntakeForm.version.desc()).limit(100).all()
+    return [
+        {
+            "id": str(form.id),
+            "name": form.name,
+            "version": form.version,
+            "fields": form.form_schema.get("fields", []),
+            "status": form.status,
+            "created_at": form.created_at,
+        }
+        for form in rows
+    ]
+
+
 @router.post("/forms/{form_id}/activate")
 def activate_form(
     form_id: UUID,
