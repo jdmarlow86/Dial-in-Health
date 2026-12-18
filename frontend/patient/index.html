@@ -50,7 +50,7 @@
 <div id="review" style="background:#f5f8f8;border-radius:12px;padding:15px;font-size:13px;line-height:1.8;color:#50656e"></div>
 <label class="check"><input id="ack" type="checkbox" required><span>I understand this is a demonstration only and that no real patient information should be entered.</span></label>
 <div class="actions"><button class="btn secondary" type="button" data-back>← Back</button><button class="btn primary" type="submit">Submit Intake</button></div>
-<div class="success" id="success"><strong>Intake submitted.</strong><br>Your synthetic demo submission is now available in the clinic workspace on this same website and browser profile. This is local demo storage only—not a live server submission.</div>
+<div class="success" id="success" role="status" aria-live="polite"><strong>Intake completed successfully!</strong><br>Your synthetic demo submission is available in the clinic workspace. You will be returned to the Dial-In Health home screen shortly.<br><span id="returnCountdown">Returning to home in 3 seconds…</span></div>
 </section>
 </form>
 </section>
@@ -89,6 +89,14 @@ document.getElementById("intakeForm").addEventListener("submit",e=>{
     document.getElementById("success").style.display="block";
     document.getElementById("success").scrollIntoView({behavior:"smooth",block:"nearest"});
     document.querySelector('#intakeForm button[type="submit"]').disabled=true;
+    document.querySelectorAll("[data-back], [data-next]").forEach(button=>button.disabled=true);
+    let seconds=3;
+    const countdown=document.getElementById("returnCountdown");
+    const countdownTimer=window.setInterval(()=>{
+      seconds-=1;
+      if(seconds>0){countdown.textContent="Returning to home in "+seconds+" second"+(seconds===1?"":"s")+"…";}
+      else{window.clearInterval(countdownTimer);window.location.href="../../index.html";}
+    },1000);
   }catch(error){
     alert("The demo submission could not be saved in this browser. Check browser storage settings and try again.");
     console.error(error);
