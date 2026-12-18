@@ -114,6 +114,8 @@ def test_two_tenants_are_isolated_and_cross_tenant_fk_is_rejected():
 
     finally:
         with migrator.begin() as conn:
+            _set_scope(conn, org_a)
+            conn.execute(text("DELETE FROM intake_forms WHERE id = :id"), {"id": form_a})
             for org_id, patient_id in ((org_a, patient_a), (org_b, patient_b)):
                 _set_scope(conn, org_id)
                 conn.execute(text("DELETE FROM patients WHERE id = :id"), {"id": patient_id})
