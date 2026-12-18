@@ -1,5 +1,8 @@
 from app.models.entities import (
     AuditEvent,
+    ClinicDocument,
+    ClinicDocumentVersion,
+    PatientDocumentAcknowledgment,
     Base,
     IntakeForm,
     IntakeSubmission,
@@ -11,6 +14,9 @@ from app.models.entities import (
 
 __all__ = [
     "AuditEvent",
+    "ClinicDocument",
+    "ClinicDocumentVersion",
+    "PatientDocumentAcknowledgment",
     "Base",
     "IntakeForm",
     "IntakeSubmission",
