@@ -113,8 +113,9 @@ def upgrade() -> None:
             WHERE v.id = document_version_id AND v.organization_id = organization_id AND v.status = 'published')
         )
     """)
-    op.execute("GRANT SELECT, INSERT, UPDATE ON clinic_documents TO dialin_app")
-    op.execute("GRANT SELECT, INSERT, UPDATE ON clinic_document_versions TO dialin_app")
+    op.execute("GRANT SELECT, INSERT ON clinic_documents TO dialin_app")
+    op.execute("GRANT SELECT, INSERT ON clinic_document_versions TO dialin_app")
+    op.execute("GRANT UPDATE (status, published_at) ON clinic_document_versions TO dialin_app")
     op.execute("GRANT SELECT, INSERT ON patient_document_acknowledgments TO dialin_app")
     op.execute("REVOKE UPDATE, DELETE, TRUNCATE ON patient_document_acknowledgments FROM dialin_app")
 
