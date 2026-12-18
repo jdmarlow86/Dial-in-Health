@@ -1,4 +1,3 @@
-from datetime import date
 from typing import Literal
 from uuid import UUID
 
@@ -54,6 +53,31 @@ class IntakeSubmissionCreate(BaseModel):
 class IntakeReviewUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     status: Literal["in_review", "needs_information", "accepted", "closed"]
+
+
+class IntakeMessageCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    body: str = Field(min_length=1, max_length=4000)
+
+    @field_validator("body")
+    @classmethod
+    def non_blank_message(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Message cannot be blank")
+        return value.strip()
+
+
+class PatientIntakeReply(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    body: str = Field(min_length=1, max_length=4000)
+    responses: dict[str, object] | None = Field(default=None, max_length=40)
+
+    @field_validator("body")
+    @classmethod
+    def non_blank_message(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Message cannot be blank")
+        return value.strip()
 
 
 class IntakeFormOut(BaseModel):
