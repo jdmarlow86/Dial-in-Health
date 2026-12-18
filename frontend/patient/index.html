@@ -48,7 +48,7 @@
 <section class="page" data-page="3" hidden>
 <h2 class="form-title">Notice of Privacy Practices</h2><p class="hint">A privacy notice explains how a clinic may use and disclose health information and describes patient privacy rights.</p>
 <div class="banner" style="margin:0 0 16px"><strong>Sample notice placeholder.</strong> This prototype does not contain Community Care Clinic’s actual Notice of Privacy Practices. A clinic-approved, current notice must be supplied and reviewed before this feature is used with real patients.</div>
-<div style="background:#f5f8f8;border-radius:12px;padding:16px;font-size:13px;line-height:1.7;color:#50656e"><strong>Notice of Privacy Practices — demonstration placeholder</strong><p>This section is reserved for the clinic’s complete approved privacy notice, including permitted uses and disclosures, individual rights, duties, complaint information, and contact details.</p><p>For this demonstration, no actual privacy policy is being presented and no legal acknowledgment is being collected.</p></div>
+<div id="privacyDocument" style="background:#f5f8f8;border-radius:12px;padding:16px;font-size:13px;line-height:1.7;color:#50656e"><strong>Notice of Privacy Practices — demonstration placeholder</strong><p>This section is reserved for the clinic’s complete approved privacy notice, including permitted uses and disclosures, individual rights, duties, complaint information, and contact details.</p><p>For this demonstration, no actual privacy policy is being presented and no legal acknowledgment is being collected.</p></div>
 <label class="check"><input id="privacyAck" type="checkbox" required><span>I acknowledge that I was shown this demonstration placeholder. I understand it is not the clinic’s actual Notice of Privacy Practices.</span></label>
 <div class="actions"><button class="btn secondary" type="button" data-back>← Back</button><button class="btn primary" type="button" data-next>Continue to review →</button></div>
 </section>
@@ -74,6 +74,11 @@ document.querySelectorAll("[data-next]").forEach(b=>b.addEventListener("click",(
 document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>showPage(Math.max(1,current-1))));
 
 const DEMO_STORAGE_KEY="dih_demo_intake_submissions_v1";
+const DOCUMENT_LIBRARY_KEY="dih_demo_document_library_v1";
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function getCurrentPrivacyDocument(){try{const docs=JSON.parse(localStorage.getItem(DOCUMENT_LIBRARY_KEY)||"[]");return Array.isArray(docs)?docs.find(d=>d.type==="notice_of_privacy_practices"&&d.status==="current")||null:null}catch{return null}}
+const currentPrivacyDocument=getCurrentPrivacyDocument();
+if(currentPrivacyDocument){document.getElementById("privacyDocument").innerHTML="<strong>"+escapeHtml(currentPrivacyDocument.name)+" · Version "+escapeHtml(currentPrivacyDocument.version)+"</strong><p>Effective date: "+escapeHtml(currentPrivacyDocument.effectiveDate||"Not specified")+"</p><div style='white-space:pre-wrap'>"+escapeHtml(currentPrivacyDocument.content)+"</div>";}
 document.getElementById("intakeForm").addEventListener("submit",e=>{
   e.preventDefault();
   if(!document.getElementById("ack").checked){document.getElementById("ack").reportValidity();return;}
@@ -91,7 +96,7 @@ document.getElementById("intakeForm").addEventListener("submit",e=>{
     reason:value("reason"),medications:value("meds"),allergies:value("allergies"),
     primaryCare:value("primary"),insurance:value("insurance"),
     source:"Patient intake demo",
-    documents:[{documentType:"notice_of_privacy_practices_acknowledgment_demo",documentName:"Notice of Privacy Practices — demonstration placeholder",documentVersion:"DEMO-NPP-0.1",acknowledgedAt:new Date().toISOString(),acknowledgmentText:"Patient acknowledged viewing the demonstration placeholder; this is not a clinic NPP.",signatureName:value("signatureName"),signatureIntent:document.getElementById("signatureIntent").checked,signatureMethod:"typed_name_demo"}]
+    documents:[{documentType:"notice_of_privacy_practices_acknowledgment_demo",documentName:currentPrivacyDocument?.name||"Notice of Privacy Practices — demonstration placeholder",documentVersion:currentPrivacyDocument?.version||"DEMO-NPP-0.1",documentEffectiveDate:currentPrivacyDocument?.effectiveDate||null,acknowledgedAt:new Date().toISOString(),acknowledgmentText:"Patient acknowledged viewing the displayed document version in this synthetic demo.",signatureName:value("signatureName"),signatureIntent:document.getElementById("signatureIntent").checked,signatureMethod:"typed_name_demo"}]
   };
   try{
     const existing=JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY)||"[]");
