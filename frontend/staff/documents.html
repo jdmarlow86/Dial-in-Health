@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document Library | Dial-In Health</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#203b47;background:#f3f7f7;--green:#17634e;--deep:#123d4b;--muted:#71838b;--line:#dce7e8}*{box-sizing:border-box}body{margin:0}.bar{background:#fff;border-bottom:1px solid var(--line);padding:17px max(18px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;color:var(--deep)}.brand small{display:block;color:var(--muted);font-weight:500;font-size:11px}.wrap{max-width:1080px;margin:30px auto;padding:0 18px}.eyebrow{font-size:11px;color:var(--green);font-weight:800;letter-spacing:.12em}.heading{display:flex;justify-content:space-between;gap:15px;align-items:center}.heading h1{margin:7px 0;font-size:29px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.notice{background:#fff5df;border:1px solid #ead8ad;color:#795b22;border-radius:10px;padding:13px 15px;font-size:12px;line-height:1.55;margin:18px 0}.grid{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(0,1.1fr);gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}.panel h2{font-size:16px;margin:0 0 6px}.field{display:grid;gap:6px;margin-top:13px}.field label{font-size:12px;font-weight:700;color:#405963}input,select,textarea{width:100%;border:1px solid #cfdddf;border-radius:8px;padding:10px 11px;font:inherit;font-size:13px}textarea{min-height:180px;resize:vertical;line-height:1.5}.btn{border:0;border-radius:8px;padding:10px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;background:var(--green);color:white;margin-top:14px}.btn.secondary{background:#edf3f3;color:#45616b}.list{display:grid;gap:10px;margin-top:15px}.item{border:1px solid var(--line);border-radius:10px;padding:13px}.itemhead{display:flex;justify-content:space-between;gap:10px;align-items:center}.item strong{font-size:13px}.meta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}.tag{font-size:10px;padding:5px 8px;border-radius:20px;background:#eef2f2;color:#5e737b;white-space:nowrap}.tag.live{background:#e5f3eb;color:#26714d}.empty{font-size:12px;color:var(--muted);padding:20px 0}.back{color:var(--green);text-decoration:none;font-size:12px;font-weight:700}@media(max-width:760px){.grid{grid-template-columns:1fr}.heading{display:block}.bar{padding:15px 18px}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="brand">Dial-In Health<small>Clinic workspace · Document library</small></div><a class="back" href="index.html">← Back to clinic workspace</a></header>
+<main class="wrap">
+<div class="eyebrow">MANAGEMENT</div><div class="heading"><h1>Document library</h1><span class="tag">DEMO MODE</span></div>
+<p class="muted">Create document versions, set effective dates, and choose which version the patient intake demo presents.</p>
+<div class="notice"><strong>Prototype only.</strong> This page uses browser local storage and synthetic data. It is not an authenticated admin system, does not upload or securely store files, and must not contain real patient or clinic documents. Replace the sample notice with a clinic-approved document only after secure backend storage, access controls, audit logging, and privacy/legal review are implemented.</div>
+<div class="grid">
+<section class="panel">
+<h2>Add a document version</h2><p class="muted">Each saved version is retained in this browser's demo library. Publishing a version makes it the one shown in patient intake.</p>
+<form id="documentForm">
+<div class="field"><label for="docType">Document type</label><select id="docType"><option value="notice_of_privacy_practices">Notice of Privacy Practices</option><option value="treatment_consent">General treatment consent</option><option value="communication_preferences">Communication preferences</option><option value="other">Other</option></select></div>
+<div class="field"><label for="docName">Document name</label><input id="docName" value="Notice of Privacy Practices" required maxlength="120"></div>
+<div class="field"><label for="docVersion">Version</label><input id="docVersion" placeholder="e.g. 1.0" required maxlength="30"></div>
+<div class="field"><label for="effectiveDate">Effective date</label><input id="effectiveDate" type="date" required></div>
+<div class="field"><label for="docContent">Document text</label><textarea id="docContent" required placeholder="Paste approved document text here for this synthetic demo."></textarea></div>
+<label class="muted" style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input id="publishNow" type="checkbox" style="width:auto;margin-top:2px"> Publish this version for patient intake immediately</label>
+<button class="btn" type="submit">Save document version</button>
+</form>
+</section>
+<section class="panel">
+<h2>Saved versions</h2><p class="muted">Published versions are marked current. Older versions remain in the list for demonstration and audit design.</p>
+<div id="documentList" class="list"><div class="empty">Loading document library…</div></div>
+</section>
+</div>
+</main>
+<script>
+const KEY="dih_demo_document_library_v1";
+const seed={id:"dih-npp-demo-01",type:"notice_of_privacy_practices",name:"Notice of Privacy Practices — demonstration placeholder",version:"DEMO-NPP-0.1",effectiveDate:"",content:"This is a demonstration placeholder, not a clinic privacy notice. A clinic-approved, current Notice of Privacy Practices must be supplied and reviewed before real patient use.\n\nThis section is reserved for the complete notice, including permitted uses and disclosures, individual rights, duties, complaint information, and contact details.",status:"current",createdAt:"2026-12-18T00:00:00.000Z"};
+function load(){try{const data=JSON.parse(localStorage.getItem(KEY)||"null");return Array.isArray(data)&&data.length?data:[seed]}catch{return [seed]}}
+let docs=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(docs))}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;',"'":"&#39;"}[c]))}
+function render(){const list=document.getElementById("documentList");list.innerHTML=docs.slice().sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).map(d=>'<article class="item"><div class="itemhead"><strong>'+escapeHtml(d.name)+'</strong><span class="tag '+(d.status==="current"?"live":"")+'">'+(d.status==="current"?"Current":"Archived")+'</span></div><div class="meta">Type: '+escapeHtml(d.type)+' · Version '+escapeHtml(d.version)+'<br>Effective: '+escapeHtml(d.effectiveDate||"Not set")+' · Saved: '+escapeHtml(new Date(d.createdAt).toLocaleString())+'</div>'+(d.status!=="current"?'<button class="btn secondary" data-publish="'+escapeHtml(d.id)+'">Make current</button>':'')+'</article>').join("")||'<div class="empty">No documents saved yet.</div>';list.querySelectorAll("[data-publish]").forEach(b=>b.addEventListener("click",()=>publish(b.dataset.publish)))}
+function publish(id){docs=docs.map(d=>({...d,status:d.id===id?"current":"archived"}));save();render()}
+document.getElementById("documentForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("docName").value.trim(),version=document.getElementById("docVersion").value.trim(),effectiveDate=document.getElementById("effectiveDate").value,content=document.getElementById("docContent").value.trim();if(!name||!version||!effectiveDate||!content)return;const type=document.getElementById("docType").value;const id="dih-doc-"+Date.now().toString(36);const publishNow=document.getElementById("publishNow").checked;docs.unshift({id,type,name,version,effectiveDate,content,status:publishNow?"current":"archived",createdAt:new Date().toISOString()});if(publishNow)docs=docs.map(d=>({...d,status:d.id===id?"current":"archived"}));save();render();e.target.reset();document.getElementById("docName").value="Notice of Privacy Practices";});
+window.addEventListener("storage",e=>{if(e.key===KEY){docs=load();render()}});save();render();
+</script>
+</body></html>
