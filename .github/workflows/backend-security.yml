@@ -1,0 +1,60 @@
+name: Backend security checks
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_bootstrap_password
+          POSTGRES_DB: dialin_health
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dialin_health"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+      - name: Create isolated database roles
+        env:
+          PGPASSWORD: ci_bootstrap_password
+        run: |
+          psql -h localhost -U postgres -d dialin_health -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE dialin_migrator LOGIN PASSWORD 'ci_migrator_password'
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+          CREATE ROLE dialin_app LOGIN PASSWORD 'ci_app_password'
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+          ALTER DATABASE dialin_health OWNER TO dialin_migrator;
+          GRANT CONNECT ON DATABASE dialin_health TO dialin_app;
+          GRANT USAGE, CREATE ON SCHEMA public TO dialin_migrator;
+          GRANT USAGE ON SCHEMA public TO dialin_app;
+          SQL
+      - name: Apply migrations as schema owner
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+psycopg://dialin_migrator:ci_migrator_password@localhost:5432/dialin_health
+        run: alembic upgrade head
+      - name: Run unit and PostgreSQL isolation tests
+        working-directory: backend
+        env:
+          DIALIN_TEST_MIGRATOR_DATABASE_URL: postgresql+psycopg://dialin_migrator:ci_migrator_password@localhost:5432/dialin_health
+          DIALIN_TEST_APP_DATABASE_URL: postgresql+psycopg://dialin_app:ci_app_password@localhost:5432/dialin_health
+          PYTHONPATH: ${{ github.workspace }}/backend
+        run: pytest -q
