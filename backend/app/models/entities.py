@@ -155,3 +155,68 @@ class AuditEvent(Base):
     resource_id: Mapped[str] = mapped_column(String(80), nullable=False)
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
     metadata_json: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+
+
+class ClinicDocument(Base):
+    """Tenant-owned document identity; each content revision is a separate version."""
+
+    __tablename__ = "clinic_documents"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id", name="uq_clinic_documents_org_id"),
+        Index("ix_clinic_documents_org_type", "organization_id", "document_type"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False)
+    document_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="active")
+    created_by: Mapped[str] = mapped_column(String(1024), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
+class ClinicDocumentVersion(Base):
+    """Versioned clinic document content. Published versions are immutable by policy."""
+
+    __tablename__ = "clinic_document_versions"
+    __table_args__ = (
+        ForeignKeyConstraint(["organization_id", "document_id"], ["clinic_documents.organization_id", "clinic_documents.id"], name="fk_document_version_document_same_org", ondelete="RESTRICT"),
+        UniqueConstraint("organization_id", "id", name="uq_clinic_document_versions_org_id"),
+        UniqueConstraint("organization_id", "document_id", "version_label", name="uq_clinic_document_version_label"),
+        Index("ix_clinic_document_versions_current", "organization_id", "document_id", "status"),
+        Index("uq_clinic_document_one_published", "organization_id", "document_id", unique=True, postgresql_where=(status == "published")),
+    )
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False)
+    document_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    version_label: Mapped[str] = mapped_column(String(40), nullable=False)
+    effective_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="draft")
+    created_by: Mapped[str] = mapped_column(String(1024), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class PatientDocumentAcknowledgment(Base):
+    """Append-only patient record of an explicitly intended electronic acknowledgment."""
+
+    __tablename__ = "patient_document_acknowledgments"
+    __table_args__ = (
+        ForeignKeyConstraint(["organization_id", "patient_id"], ["patients.organization_id", "patients.id"], name="fk_document_ack_patient_same_org", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["organization_id", "document_version_id"], ["clinic_document_versions.organization_id", "clinic_document_versions.id"], name="fk_document_ack_version_same_org", ondelete="RESTRICT"),
+        UniqueConstraint("organization_id", "id", name="uq_patient_document_ack_org_id"),
+        Index("ix_patient_document_ack_patient_time", "organization_id", "patient_id", "acknowledged_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False)
+    patient_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    document_version_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    acknowledgment_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    typed_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    signature_intent: Mapped[bool] = mapped_column(nullable=False)
+    signature_method: Mapped[str] = mapped_column(String(32), nullable=False, default="typed_name")
+    acknowledged_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    patient_account_subject: Mapped[str] = mapped_column(String(1024), nullable=False)
