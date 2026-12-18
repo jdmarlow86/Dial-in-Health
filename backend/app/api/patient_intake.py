@@ -84,7 +84,6 @@ def submit_intake(
         metadata_json={},
     ))
     db.commit()
-    db.refresh(submission)
     return {
         "id": str(submission.id),
         "form_id": str(submission.form_id),
