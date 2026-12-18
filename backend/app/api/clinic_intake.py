@@ -39,7 +39,6 @@ def create_form_version(
     db.flush()
     append_audit_event(db, context, action="intake_form.created", resource_type="intake_form", resource_id=form.id)
     db.commit()
-    db.refresh(form)
     return {"id": str(form.id), "name": form.name, "version": form.version, "status": form.status}
 
 
