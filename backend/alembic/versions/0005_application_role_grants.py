@@ -12,7 +12,6 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # The deployment/bootstrap process must create dialin_app before migrations run.
     op.execute("REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC")
     op.execute("GRANT USAGE ON SCHEMA public TO dialin_app")
     op.execute(
@@ -28,7 +27,6 @@ def upgrade() -> None:
         TO dialin_app
         """
     )
-    # The audit writer can append, but cannot revise or erase history.
     op.execute("GRANT INSERT ON audit_events TO dialin_app")
     op.execute("REVOKE UPDATE, DELETE, TRUNCATE ON audit_events FROM dialin_app")
     op.execute(
