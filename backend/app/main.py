@@ -5,6 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.clinic import router as clinic_router
 from app.api.clinic_intake import router as clinic_intake_router
+from app.api.documents import router as documents_router
 from app.api.identity import router as identity_router
 from app.api.patient_intake import router as patient_intake_router
 from app.core.config import settings
@@ -29,6 +30,7 @@ app.include_router(identity_router)
 app.include_router(clinic_router)
 app.include_router(patient_intake_router)
 app.include_router(clinic_intake_router)
+app.include_router(documents_router)
 
 
 @app.get("/health/live", tags=["operations"])
