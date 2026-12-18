@@ -101,7 +101,8 @@ def upgrade() -> None:
         )
     """)
     op.execute("""
-        CREATE POLICY own_intake_submissions ON intake_submissions
+        CREATE POLICY own_intake_submissions_select ON intake_submissions
+        FOR SELECT
         USING (
             organization_id = NULLIF(current_setting('app.current_organization_id', true), '')::uuid
             AND (
@@ -112,6 +113,10 @@ def upgrade() -> None:
                 )
             )
         )
+    """)
+    op.execute("""
+        CREATE POLICY patient_intake_submission_insert ON intake_submissions
+        FOR INSERT
         WITH CHECK (
             organization_id = NULLIF(current_setting('app.current_organization_id', true), '')::uuid
             AND current_setting('app.access_mode', true) = 'patient'
@@ -122,6 +127,18 @@ def upgrade() -> None:
                   AND form.organization_id = organization_id
                   AND form.status = 'active'
             )
+        )
+    """)
+    op.execute("""
+        CREATE POLICY workforce_intake_submission_update ON intake_submissions
+        FOR UPDATE
+        USING (
+            organization_id = NULLIF(current_setting('app.current_organization_id', true), '')::uuid
+            AND current_setting('app.access_mode', true) = 'workforce'
+        )
+        WITH CHECK (
+            organization_id = NULLIF(current_setting('app.current_organization_id', true), '')::uuid
+            AND current_setting('app.access_mode', true) = 'workforce'
         )
     """)
     op.execute("""
@@ -147,7 +164,9 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.execute("DROP POLICY IF EXISTS workforce_audit_events_only ON audit_events")
-    op.execute("DROP POLICY IF EXISTS own_intake_submissions ON intake_submissions")
+    op.execute("DROP POLICY IF EXISTS workforce_intake_submission_update ON intake_submissions")
+    op.execute("DROP POLICY IF EXISTS patient_intake_submission_insert ON intake_submissions")
+    op.execute("DROP POLICY IF EXISTS own_intake_submissions_select ON intake_submissions")
     op.execute("DROP POLICY IF EXISTS active_forms_for_patients ON intake_forms")
     op.execute("DROP POLICY IF EXISTS verified_patient_link_lookup ON patient_account_links")
     op.execute("DROP POLICY IF EXISTS patient_or_workforce_patient_scope ON patients")
