@@ -1,1 +1,1 @@
-# Dial-in-Health
+A modular, cloud-based healthcare platform for patient engagement, clinic administration, and interoperable electronic health records.# Dial-in-Health
