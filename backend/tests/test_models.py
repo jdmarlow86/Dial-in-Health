@@ -19,6 +19,7 @@ def test_tenant_owned_tables_include_organization_id():
     tenant_tables = {
         "organization_memberships",
         "patients",
+        "patient_account_links",
         "intake_forms",
         "intake_submissions",
         "audit_events",
@@ -28,6 +29,9 @@ def test_tenant_owned_tables_include_organization_id():
 
 
 def test_patient_identity_link_is_separate_from_staff_membership():
-    assert "patient_account_links" in Base.metadata.tables
-    assert "organization_memberships" in Base.metadata.tables
-    assert "organization_id" not in Base.metadata.tables["patient_account_links"].columns
+    patient_links = Base.metadata.tables["patient_account_links"]
+    staff_memberships = Base.metadata.tables["organization_memberships"]
+
+    assert patient_links is not staff_memberships
+    assert "organization_id" in patient_links.columns
+    assert "organization_id" in staff_memberships.columns
