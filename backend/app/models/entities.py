@@ -85,17 +85,20 @@ class PatientAccountLink(Base):
         PGUUID(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False
     )
     patient_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
-    account_subject: Mapped[str] = mapped_column(String(255), nullable=False)
+    account_subject: Mapped[str] = mapped_column(String(1024), nullable=False)
     verification_status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
 
 class IntakeForm(Base):
+    """One immutable version of a clinic-configured intake form."""
+
     __tablename__ = "intake_forms"
     __table_args__ = (
         Index("ix_intake_forms_org_status", "organization_id", "status"),
         UniqueConstraint("organization_id", "id", name="uq_intake_forms_org_id"),
+        UniqueConstraint("organization_id", "name", "version", name="uq_intake_form_version"),
     )
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
@@ -136,6 +139,8 @@ class IntakeSubmission(Base):
     responses: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="submitted")
     submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(String(1024), nullable=True)
 
 
 class AuditEvent(Base):
@@ -146,7 +151,7 @@ class AuditEvent(Base):
     organization_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False
     )
-    actor_subject: Mapped[str] = mapped_column(String(255), nullable=False)
+    actor_subject: Mapped[str] = mapped_column(String(1024), nullable=False)
     action: Mapped[str] = mapped_column(String(100), nullable=False)
     resource_type: Mapped[str] = mapped_column(String(80), nullable=False)
     resource_id: Mapped[str] = mapped_column(String(80), nullable=False)
