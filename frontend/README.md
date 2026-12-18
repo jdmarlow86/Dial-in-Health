@@ -1,27 +1,45 @@
-# Portal prototypes
+# Dial-In Health portal prototypes
 
-This directory contains the first visual and interaction prototypes for Dial-In Health.
+## Patient portal
 
-## Screens
+`patient/index.html` is the first API-connected patient intake client. It can:
 
-- \`patient/index.html\` — patient-facing intake flow.
-- \`staff/index.html\` — clinic-facing intake review dashboard.
+- Connect with a temporary patient OIDC access token for localhost-only development.
+- List active clinic intake forms and retrieve their versioned field definitions.
+- Render supported text, long-text, date, boolean, and select questions.
+- Submit validated responses to the patient intake API.
+- Display the patient's own submission statuses.
 
-The repository root \`index.html\` links to both screens.
+The access token is held only in page memory and cleared on disconnect or reload. The client sends it as a Bearer token and sends the selected clinic UUID in `X-Organization-ID`. It does not save answers or tokens to browser storage.
 
-## Run locally
+For a hosted deployment, provide a clinic-controlled OIDC integration that exposes:
 
-Open the root \`index.html\` in a modern browser, or serve the repository with any simple static web server.
+```js
+window.DIALIN_CONFIG = {
+  apiBaseUrl: "https://api.example.invalid",
+  organizationId: "00000000-0000-4000-8000-000000000000"
+};
+window.DIALIN_AUTH = {
+  getAccessToken: async () => "short-lived patient access token"
+};
+```
 
-## Important safety boundary
+The example values are placeholders, not working credentials. The OIDC integration must obtain tokens through Authorization Code with PKCE, validate the configured issuer/audience, and handle refresh/logout securely. Do not embed client secrets in this static page. The backend must be configured with matching patient issuer, audience, and JWKS settings. The API's CORS allowlist must include the exact deployed portal origin using `CORS_ALLOWED_ORIGINS` (JSON array).
 
-These are static, client-side prototypes. They do not authenticate users, connect to a backend, transmit submissions, or persist entered information. All staff dashboard records are fictional. Do not enter real patient, medical, insurance, or other sensitive information.
+## Local development
 
-These prototypes are not a HIPAA-compliant service and must not be used for real clinical operations.
+Run the backend and serve the repository from localhost, for example with Python's static server:
 
-## Next implementation steps
+```bash
+python -m http.server 5500
+```
 
-1. Review the workflows and visual hierarchy with representative clinic staff using only the prototype.
-2. Finalize intake field requirements and clinic-specific configuration.
-3. Design the API and database contracts.
-4. Implement secure identity, organization isolation, audit logging, and server-side validation before any real data is handled.
+Open `http://localhost:5500/frontend/patient/`. In the patient portal's Developer connection settings, supply the local API URL, a synthetic clinic organization UUID, and a short-lived patient token issued by a local test OIDC provider.
+
+## Staff portal
+
+`staff/index.html` remains a static visual prototype with fictional sample records. It is not yet connected to the clinic API.
+
+## Safety boundary
+
+Use synthetic data only. Do not enter real patient, medical, insurance, or other sensitive information. This prototype is not approved for clinical operations and is not represented as HIPAA compliant. Production use requires a configured identity provider, secure deployment, privacy and security review, and operational safeguards.
