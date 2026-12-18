@@ -76,7 +76,7 @@ def upgrade() -> None:
         sa.Column("status", sa.String(24), nullable=False),
         sa.Column("submitted_at", sa.DateTime(timezone=True), nullable=False),
     )
-    op.create_index("ix_submissions_org_status_created", "intake_submissions", ["organization_id", "status", "created_at"])
+    op.create_index("ix_submissions_org_status_submitted", "intake_submissions", ["organization_id", "status", "submitted_at"])
     op.create_table(
         "audit_events",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True, nullable=False),
@@ -94,7 +94,7 @@ def upgrade() -> None:
 def downgrade() -> None:
     op.drop_index("ix_audit_org_occurred", table_name="audit_events")
     op.drop_table("audit_events")
-    op.drop_index("ix_submissions_org_status_created", table_name="intake_submissions")
+    op.drop_index("ix_submissions_org_status_submitted", table_name="intake_submissions")
     op.drop_table("intake_submissions")
     op.drop_index("ix_intake_forms_org_status", table_name="intake_forms")
     op.drop_table("intake_forms")
