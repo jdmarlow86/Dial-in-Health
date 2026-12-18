@@ -9,7 +9,7 @@
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203b47;background:#f4f8f8;font-synthesis:none;--green:#17634e;--deep:#123d4b;--muted:#71838b;--line:#dce7e8;--red:#a43d35}
 *{box-sizing:border-box}body{margin:0}.bar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1120px)/2))}.brand{display:flex;align-items:center;gap:11px;font-weight:800;color:var(--deep)}.logo{width:38px;height:38px;border-radius:12px;background:#e3f2ed;color:var(--green);display:grid;place-items:center;font-size:22px}.brand small{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top:2px}.pill{border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:#60747c;font-size:12px}.layout{max-width:1120px;margin:0 auto;padding:38px 22px 60px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:32px}.side{padding-top:8px}.clinic,.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px;margin-bottom:18px}.clinic b{display:block;font-size:14px}.clinic span{color:var(--muted);font-size:12px}.nav{display:grid;gap:5px}.nav a{padding:11px 13px;border-radius:10px;text-decoration:none;color:#657981;font-size:14px}.nav a.active{background:#e6f2ee;color:var(--green);font-weight:700}.help{margin-top:28px;padding:16px;border-radius:14px;background:#eaf2f3;color:#45616b;font-size:12px;line-height:1.55}.content{min-width:0}.kicker{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.heading h1{font-size:32px;letter-spacing:-.04em;margin:8px 0}.sub{color:var(--muted);line-height:1.6;margin:0 0 24px}.card{padding:22px;box-shadow:0 8px 25px #173b4707}.card h2{font-size:18px;margin:0 0 6px}.hint{font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 18px}.banner,.notice{border-radius:12px;padding:13px 15px;font-size:12px;line-height:1.55;margin-bottom:18px}.banner{background:#fff8e8;border:1px solid #ead8ad;color:#78591f}.notice{background:#edf5f4;border:1px solid #d5e7e2;color:#365c53}.notice.error{background:#fff0ef;border-color:#f0d0cc;color:#8a342e}.notice.success{background:#e8f5ee;border-color:#b9dfc9;color:#245d42}.hidden{display:none!important}.btn{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:#edf3f3;color:#45616b}.btn:disabled{opacity:.55;cursor:wait}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.field{display:grid;gap:7px;margin-bottom:14px}.field label{font-size:12px;font-weight:700;color:#405963}.field input,.field select,.field textarea{width:100%;border:1px solid #cfdddf;border-radius:9px;padding:11px 12px;font:inherit;font-size:14px;color:#243f4b;background:#fff}.field textarea{min-height:90px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid #3a987b20;border-color:#3a987b}.connect-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form-list,.history{display:grid;gap:10px}.form-item,.history-item{border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;align-items:center;justify-content:space-between;gap:14px}.form-item h3,.history-item b{font-size:14px;margin:0 0 4px}.form-item p,.history-item small{font-size:12px;color:var(--muted);margin:0}.status{font-size:11px;font-weight:700;border-radius:20px;background:#edf3f3;padding:6px 9px;color:#536c74;white-space:nowrap}.status.submitted,.status.accepted{background:#e5f3eb;color:#286246}.status.needs_information{background:#fff4df;color:#805b19}.status.closed{background:#f0f1f2;color:#66747a}.question{padding:13px 0;border-bottom:1px solid #edf1f1}.question:last-child{border:0}.question label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}.required{color:#a43d35}.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px;background:#f7f9f9;border-radius:12px}.foot{text-align:center;color:#8a9aa0;font-size:11px;padding:10px}.mobile-nav{display:none}details{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:#62777f;font-size:12px;font-weight:700}
 @media(max-width:760px){.layout{display:block;padding:24px 15px}.side{display:none}.bar{padding:0 16px}.heading h1{font-size:27px}.card{padding:17px}.mobile-nav{display:block;margin-bottom:18px;color:var(--green);font-size:12px;font-weight:700}.connect-grid{grid-template-columns:1fr}.form-item,.history-item{align-items:flex-start;flex-direction:column}.form-item .btn{width:100%}}
-</style>
+.thread{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.message{border-radius:10px;padding:10px 12px;margin:8px 0;background:#f2f6f6;font-size:12px;line-height:1.5;white-space:pre-wrap}.message.staff{background:#eaf3ef}.message.patient{background:#edf2f8}.message small{display:block;color:var(--muted);margin-top:5px;font-size:10px}.replybox{margin-top:12px}.history-item .btn{margin-top:8px}</style>
 </head>
 <body>
 <header class="bar"><div class="brand"><div class="logo">+</div><div>Dial-In Health<small>Patient portal</small></div></div><span class="pill" id="connectionPill">Not connected</span></header>
@@ -52,7 +52,7 @@
 
 <section class="card" id="history">
 <div class="row" style="justify-content:space-between"><div><h2>My submissions</h2><p class="hint">Check the latest status of forms you've sent to this clinic.</p></div><button class="btn secondary" id="refreshHistory" type="button" disabled>Refresh</button></div>
-<div id="historyMessage" class="empty">Connect to your clinic to view your submissions.</div><div id="historyList" class="history"></div>
+<div id="historyMessage" class="empty">Connect to your clinic to view your submissions.</div><div id="historyList" class="history"></div><div id="patientThread" class="thread hidden"><h3 id="threadTitle">Conversation with your clinic</h3><div id="patientMessages"></div><form id="patientReplyForm" class="replybox"><div class="field"><label for="patientReply">Your reply</label><textarea id="patientReply" maxlength="4000" required placeholder="Reply to your clinic"></textarea></div><div id="replyFields"></div><div class="row"><button class="btn primary" id="sendReply" type="submit">Send reply</button></div><div id="replyMessage" class="notice hidden" role="status"></div></form></div>
 </section>
 <div class="foot">Dial-In Health · A Dial-In Consulting prototype · Synthetic data only · Not for clinical use</div>
 </main>
@@ -61,7 +61,7 @@
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
-const state = { apiBase:"", organizationId:"", token:"", forms:[], activeForm:null, busy:false };
+const state = { apiBase:"", organizationId:"", token:"", forms:[], activeForm:null, selectedSubmission:null, busy:false };
 const isLocal = ["localhost","127.0.0.1","::1"].includes(location.hostname);
 const config = window.DIALIN_CONFIG || {};
 const auth = window.DIALIN_AUTH || null;
@@ -165,12 +165,41 @@ async function loadHistory() {
     if(!rows.length){message("historyMessage","You haven't submitted any forms to this clinic yet.","empty");return;}
     $("historyMessage").classList.add("hidden");
     rows.forEach(row=>{
-      const item=element("div","history-item"),left=element("div");
-      left.append(element("b","","Intake submission"),element("small","",new Date(row.submitted_at).toLocaleString()));
+      const item=element("div","history-item"),left=element("div"),right=element("div");
+      const form=state.forms.find(f=>f.id===row.form_id);
+      left.append(element("b","",form?.name||"Intake submission"),element("small","",new Date(row.submitted_at).toLocaleString()));
       const status=element("span","status "+row.status,row.status.replaceAll("_"," "));
-      item.append(left,status);$("historyList").append(item);
+      const btn=element("button","btn secondary","View conversation");btn.type="button";
+      btn.addEventListener("click",()=>openPatientThread(row));
+      right.append(status,btn);item.append(left,right);$("historyList").append(item);
     });
   } catch(error){message("historyMessage",error.message,"notice error");}
+}
+async function openPatientThread(row) {
+  state.selectedSubmission=row;$("threadTitle").textContent="Conversation · "+(state.forms.find(f=>f.id===row.form_id)?.name||"Intake submission");
+  $("patientThread").classList.remove("hidden");$("replyFields").replaceChildren();$("patientReply").value="";
+  $("patientReplyForm").classList.toggle("hidden",row.status!=="needs_information");
+  if(row.status==="needs_information"&&row.responses&&typeof row.responses==="object"){
+    const form=state.forms.find(f=>f.id===row.form_id);
+    if(form){try{const full=await api("/patient/intake/forms/"+encodeURIComponent(row.form_id));full.fields.forEach(field=>{const wrap=element("div","field"),label=element("label","",field.label);const control=field.type==="textarea"?document.createElement("textarea"):document.createElement(field.type==="select"?"select":"input");control.dataset.replyKey=field.key;control.name=field.key;if(field.type==="select"){control.append(new Option("Choose an option",""));field.options.forEach(v=>control.append(new Option(v,v)));}else if(field.type==="boolean"){control.type="checkbox";control.checked=!!row.responses[field.key];}else if(field.type==="date")control.type="date";else control.type="text";if(field.type!=="boolean")control.value=row.responses[field.key]??"";label.htmlFor="reply_"+field.key;control.id="reply_"+field.key;wrap.append(label,control);$("replyFields").append(wrap);});}catch(e){message("replyMessage",e.message,"notice error");}}
+  }
+  await loadPatientMessages();
+  $("patientThread").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function loadPatientMessages(){
+  if(!state.selectedSubmission)return;
+  const box=$("patientMessages");box.replaceChildren(element("div","empty","Loading conversation…"));
+  try{const rows=await api("/patient/intake/submissions/"+encodeURIComponent(state.selectedSubmission.id)+"/messages");box.replaceChildren();if(!rows.length)box.append(element("div","empty","No messages yet."));rows.forEach(row=>{const item=element("div","message "+row.author_type);item.append(document.createTextNode(row.body),element("small","",(row.author_type==="workforce"?"Clinic staff":"You")+" · "+new Date(row.created_at).toLocaleString()));box.append(item);});}
+  catch(e){box.replaceChildren(element("div","notice error",e.message));}
+}
+async function sendPatientReply(event){
+  event.preventDefault();if(!state.selectedSubmission||state.busy)return;
+  try{setBusy(true);const responses={};$("replyFields").querySelectorAll("[data-reply-key]").forEach(el=>{responses[el.dataset.replyKey]=el.type==="checkbox"?el.checked:el.value;});
+    const body={body:$("patientReply").value.trim(),responses:Object.keys(responses).length?responses:null};
+    await api("/patient/intake/submissions/"+encodeURIComponent(state.selectedSubmission.id)+"/messages",{method:"POST",body:JSON.stringify(body)});
+    $("patientReply").value="";message("replyMessage","Your reply was sent. The clinic can now review your response.","notice success");
+    await loadPatientMessages();await loadHistory();
+  }catch(e){message("replyMessage",e.message,"notice error");}finally{setBusy(false);}
 }
 function makeQuestion(field) {
   const wrap=element("div","question"),label=element("label","",field.label+(field.required?" *":""));
@@ -208,6 +237,7 @@ function collectResponses() {
   });
   return responses;
 }
+$("patientReplyForm").addEventListener("submit",sendPatientReply);
 $("dynamicForm").addEventListener("submit",async event=>{
   event.preventDefault();if(!state.activeForm||state.busy)return;
   const form=event.currentTarget;if(!form.reportValidity())return;
