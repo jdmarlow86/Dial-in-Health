@@ -44,3 +44,40 @@ The audit writer records actor, organization, action, resource type, resource id
 ## Remaining release gates
 
 Organization provisioning and membership lifecycle APIs, patient-specific access policies, full write-path permissions, login flows, encryption and key management, secure cloud deployment, backups, monitoring, incident response, external security review, and HIPAA risk analysis remain outstanding. No PHI should be entered or stored. This project is not represented as HIPAA compliant.
+
+
+## Patient intake workflow (Milestone 5 development)
+
+The patient portal uses the separate patient OIDC realm. A patient request must include
+`X-Organization-ID` and resolve to exactly one verified `patient_account_links`
+record for that issuer-scoped account subject. The patient record is not created or
+linked by the intake submission endpoint.
+
+Patient endpoints:
+
+- `GET /patient/intake/forms` — list active clinic forms.
+- `GET /patient/intake/forms/{form_id}` — retrieve an active form definition.
+- `POST /patient/intake/submissions` — validate and submit answers for the linked patient.
+- `GET /patient/intake/submissions` — view that patient's own submissions and status.
+
+Clinic endpoints require an active workforce membership and `X-Organization-ID`:
+
+- `POST /clinic/intake/forms` — create a new draft version (clinic_admin only).
+- `POST /clinic/intake/forms/{form_id}/activate` — activate a draft version (clinic_admin only).
+- `GET /clinic/intake/submissions` — review submissions (clinic_admin, clinician, front_desk).
+- `PATCH /clinic/intake/submissions/{submission_id}` — update review status with an audited transition.
+
+Form definitions are restricted to a small allowlist of field types; arbitrary HTML,
+scripts, and client-defined validation rules are not accepted. Used form versions are
+not edited in place: create a new version instead. Submission answers are validated
+against the stored form definition. Review status transitions are constrained.
+
+The database migration adds separate patient/workforce RLS policies and narrow
+write grants. Patient submissions are insert-only through the patient access mode;
+workforce users may update only review columns. Audit rows remain append-only.
+File uploads are intentionally not implemented in this milestone.
+
+**Important:** this remains a development prototype. The patient account-link verification
+process, secure session lifecycle, CSRF/rate limiting, operational security controls,
+formal privacy review, HIPAA risk analysis, BAAs, cloud key management, and independent
+security assessment are not complete. Use synthetic data only; do not enter PHI.
