@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -14,6 +15,16 @@ app = FastAPI(
     version="0.4.0",
     description="Dial-In Health development API. Synthetic-data intake workflow only; not for real patient information.",
 )
+
+# Explicit origin allowlist. Bearer-token requests do not require cookie credentials.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Organization-ID"],
+)
+
 app.include_router(identity_router)
 app.include_router(clinic_router)
 app.include_router(patient_intake_router)
