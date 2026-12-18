@@ -56,4 +56,5 @@ jobs:
         env:
           DIALIN_TEST_MIGRATOR_DATABASE_URL: postgresql+psycopg://dialin_migrator:ci_migrator_password@localhost:5432/dialin_health
           DIALIN_TEST_APP_DATABASE_URL: postgresql+psycopg://dialin_app:ci_app_password@localhost:5432/dialin_health
+          PYTHONPATH: ${{ github.workspace }}/backend
         run: pytest -q
