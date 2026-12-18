@@ -20,7 +20,7 @@ TENANT_TABLES = (
 
 
 def upgrade() -> None:
-    # The application DB role must not be a superuser or have BYPASSRLS.
+    # Production app role must not be superuser or have BYPASSRLS.
     for table in TENANT_TABLES:
         op.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
         op.execute(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY")
@@ -38,32 +38,22 @@ def upgrade() -> None:
             """
         )
 
-    # Patient-account links are scoped through the associated tenant-protected patient row.
+    # Linked patient accounts inherit scope from the RLS-protected patient row.
     op.execute("ALTER TABLE patient_account_links ENABLE ROW LEVEL SECURITY")
     op.execute("ALTER TABLE patient_account_links FORCE ROW LEVEL SECURITY")
     op.execute(
         """
         CREATE POLICY patient_account_link_tenant_isolation ON patient_account_links
-        USING (
-            patient_id IN (
-                SELECT id FROM patients
-            )
-        )
-        WITH CHECK (
-            patient_id IN (
-                SELECT id FROM patients
-            )
-        )
+        USING (patient_id IN (SELECT id FROM patients))
+        WITH CHECK (patient_id IN (SELECT id FROM patients))
         """
     )
 
-    # Prevent ordinary application sessions from changing or deleting audit history.
+    # Prevent row-level edits/deletions and table truncation by ordinary app sessions.
     op.execute(
         """
         CREATE FUNCTION reject_audit_event_mutation()
-        RETURNS trigger
-        LANGUAGE plpgsql
-        AS $$
+        RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
             RAISE EXCEPTION 'audit events are append-only';
         END;
@@ -77,9 +67,17 @@ def upgrade() -> None:
         FOR EACH ROW EXECUTE FUNCTION reject_audit_event_mutation()
         """
     )
+    op.execute(
+        """
+        CREATE TRIGGER audit_events_no_truncate
+        BEFORE TRUNCATE ON audit_events
+        FOR EACH STATEMENT EXECUTE FUNCTION reject_audit_event_mutation()
+        """
+    )
 
 
 def downgrade() -> None:
+    op.execute("DROP TRIGGER IF EXISTS audit_events_no_truncate ON audit_events")
     op.execute("DROP TRIGGER IF EXISTS audit_events_append_only ON audit_events")
     op.execute("DROP FUNCTION IF EXISTS reject_audit_event_mutation()")
     op.execute("DROP POLICY IF EXISTS patient_account_link_tenant_isolation ON patient_account_links")
@@ -89,3 +87,4 @@ def downgrade() -> None:
         op.execute(f"DROP POLICY IF EXISTS tenant_isolation ON {table}")
         op.execute(f"ALTER TABLE {table} NO FORCE ROW LEVEL SECURITY")
         op.execute(f"ALTER TABLE {table} DISABLE ROW LEVEL SECURITY")
+    
