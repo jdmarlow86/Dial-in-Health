@@ -5,9 +5,12 @@ Development scaffold only. Do not use for real patient information.
 ## Included
 
 - FastAPI liveness and database-readiness endpoints.
-- SQLAlchemy models and initial Alembic schema migration.
+- SQLAlchemy models and Alembic migrations.
 - Separate patient and workforce OIDC JWT verification dependencies.
-- Minimal identity introspection endpoints. No patient records or intake data endpoints exist.
+- Workforce clinic membership authorization using issuer-namespaced subject keys.
+- Transaction-local PostgreSQL tenant context and RLS policies for tenant-owned tables.
+- Append-only audit-event update/delete trigger.
+- Protected `GET /clinic/context` endpoint returning only authorized clinic scope.
 
 ## Local development
 
@@ -26,12 +29,18 @@ pytest
 
 API docs: `http://localhost:8000/docs`.
 
-## Identity provider configuration
+## Tenant isolation requirements
 
-Configure independent trusted providers using the variables in `.env.example`. Patient and workforce realms each require a distinct issuer, audience, and JWKS endpoint. Tokens are verified for RS256 signature, issuer, audience, expiration, and subject. JWKS URLs must be controlled by deployment configuration.
+Every clinic request must use a verified workforce token and an `X-Organization-ID` header. The organization ID is untrusted until an active membership is verified. The API then sets `app.current_organization_id` with PostgreSQL `set_config(..., true)`, which is transaction-local. RLS policies enforce that scope in the database.
 
-The identity routes return only verified realm and subject. A valid workforce token does not by itself grant clinic access; organization membership and role checks are a separate authorization step.
+The application database role in a deployed environment must not be a PostgreSQL superuser and must not have `BYPASSRLS`. Use a separate migration/owner role for schema changes. Do not run the web application as the schema owner. Verify this configuration in deployment tests.
+
+Workforce account keys are namespaced with the OIDC issuer and subject. The same subject string from different identity providers is not treated as the same account.
+
+## Audit event protection
+
+Audit events have a database trigger rejecting ordinary UPDATE and DELETE operations. Production deployments should additionally use a restricted application role with INSERT/SELECT-only grants on audit_events, a separately controlled migration role, protected backups, and monitoring of administrative access. The trigger is defense in depth, not tamper-proof storage against database administrators.
 
 ## Not production-ready
 
-Provider login flows, membership authorization, PostgreSQL Row-Level Security, audit write protections, encryption, backups, security monitoring, incident response, and deployment controls remain outstanding. The initial migration must be tested against disposable PostgreSQL and reviewed before use. No PHI should be entered or stored. This project is not represented as HIPAA compliant.
+Identity provider login flows, organization onboarding, role lifecycle administration, patient-specific RLS policies, append-only audit write service, composite tenant-aware foreign keys, secure deployment, encryption, backups, monitoring, incident response, and security review remain outstanding. The migrations and policies must be tested against disposable PostgreSQL using the same non-owner application role planned for deployment. No PHI should be entered or stored. This project is not represented as HIPAA compliant.
