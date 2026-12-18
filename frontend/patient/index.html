@@ -18,7 +18,7 @@
 <p class="sub">A few details help the care team prepare for your visit. You can review your answers before submitting.</p>
 <section class="card">
 <div class="progress-head"><span>Registration progress</span><span id="progressText">1 of 3 sections</span></div><div class="progress"><span id="progressBar"></span></div>
-<div class="steps"><span class="step current" id="s1">1 · About you</span><span class="step" id="s2">2 · Health background</span><span class="step" id="s3">3 · Review</span></div>
+<div class="steps"><span class="step current" id="s1">1 · About you</span><span class="step" id="s2">2 · Health background</span><span class="step" id="s3">3 · Privacy notice</span><span class="step" id="s4">4 · Review & sign</span></div>
 <form id="intakeForm">
 <section class="page" data-page="1">
 <h2 class="form-title">Personal information</h2><p class="hint">Tell us how to identify and contact you. All fields are sample-only.</p>
@@ -46,9 +46,18 @@
 <div class="actions"><button class="btn secondary" type="button" data-back>← Back</button><button class="btn primary" type="button" data-next>Review →</button></div>
 </section>
 <section class="page" data-page="3" hidden>
-<h2 class="form-title">Review and acknowledge</h2><p class="hint">Review your sample information before submitting it to the clinic demo workspace.</p>
+<h2 class="form-title">Notice of Privacy Practices</h2><p class="hint">A privacy notice explains how a clinic may use and disclose health information and describes patient privacy rights.</p>
+<div class="banner" style="margin:0 0 16px"><strong>Sample notice placeholder.</strong> This prototype does not contain Community Care Clinic’s actual Notice of Privacy Practices. A clinic-approved, current notice must be supplied and reviewed before this feature is used with real patients.</div>
+<div style="background:#f5f8f8;border-radius:12px;padding:16px;font-size:13px;line-height:1.7;color:#50656e"><strong>Notice of Privacy Practices — demonstration placeholder</strong><p>This section is reserved for the clinic’s complete approved privacy notice, including permitted uses and disclosures, individual rights, duties, complaint information, and contact details.</p><p>For this demonstration, no actual privacy policy is being presented and no legal acknowledgment is being collected.</p></div>
+<label class="check"><input id="privacyAck" type="checkbox" required><span>I acknowledge that I was shown this demonstration placeholder. I understand it is not the clinic’s actual Notice of Privacy Practices.</span></label>
+<div class="actions"><button class="btn secondary" type="button" data-back>← Back</button><button class="btn primary" type="button" data-next>Continue to review →</button></div>
+</section>
+<section class="page" data-page="4" hidden>
+<h2 class="form-title">Review and sign</h2><p class="hint">Review your sample information and enter your name to demonstrate an electronic signature.</p>
 <div id="review" style="background:#f5f8f8;border-radius:12px;padding:15px;font-size:13px;line-height:1.8;color:#50656e"></div>
+<div class="field" style="margin-top:16px"><label for="signatureName">Electronic signature — type your full name</label><input id="signatureName" autocomplete="name" placeholder="Full legal name" required></div>
 <label class="check"><input id="ack" type="checkbox" required><span>I understand this is a demonstration only and that no real patient information should be entered.</span></label>
+<label class="check"><input id="signatureIntent" type="checkbox" required><span>By checking this box, I intend my typed name to serve as my electronic signature for this demonstration acknowledgment.</span></label>
 <div class="actions"><button class="btn secondary" type="button" data-back>← Back</button><button class="btn primary" type="submit">Submit Intake</button></div>
 <div class="success" id="success" role="status" aria-live="polite"><strong>Intake completed successfully!</strong><br>Your synthetic demo submission is available in the clinic workspace. You will be returned to the Dial-In Health home screen shortly.<br><span id="returnCountdown">Returning to home in 3 seconds…</span></div>
 </section>
@@ -59,7 +68,7 @@
 </div>
 <script>
 const pages=[...document.querySelectorAll(".page")];let current=1;
-function showPage(n){current=n;pages.forEach(p=>p.hidden=Number(p.dataset.page)!==n);[1,2,3].forEach(i=>{document.getElementById("s"+i).classList.toggle("current",i===n)});document.getElementById("progressText").textContent=n+" of 3 sections";document.getElementById("stepCounter").textContent="Step "+n+" of 3";document.getElementById("progressBar").style.width=(n===1?33:n===2?66:100)+"%";if(n===3){const val=id=>document.getElementById(id).value||"Not provided";document.getElementById("review").innerHTML="<strong>Sample review</strong><br>Name: "+escapeText(val("first")+" "+val("last"))+"<br>Date of birth: "+escapeText(val("dob"))+"<br>Phone: "+escapeText(val("phone"))+"<br>Email: "+escapeText(val("email"))+"<br>Reason for visit: "+escapeText(val("reason"))+"<br>Insurance: "+escapeText(val("insurance"))}document.getElementById("success").style.display="none"}
+function showPage(n){current=n;pages.forEach(p=>p.hidden=Number(p.dataset.page)!==n);[1,2,3,4].forEach(i=>{document.getElementById("s"+i).classList.toggle("current",i===n)});document.getElementById("progressText").textContent=n+" of 4 sections";document.getElementById("stepCounter").textContent="Step "+n+" of 4";document.getElementById("progressBar").style.width=(n*25)+"%";if(n===4){const val=id=>document.getElementById(id).value||"Not provided";document.getElementById("review").innerHTML="<strong>Sample review</strong><br>Name: "+escapeText(val("first")+" "+val("last"))+"<br>Date of birth: "+escapeText(val("dob"))+"<br>Phone: "+escapeText(val("phone"))+"<br>Email: "+escapeText(val("email"))+"<br>Reason for visit: "+escapeText(val("reason"))+"<br>Insurance: "+escapeText(val("insurance"))}document.getElementById("success").style.display="none"}
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 document.querySelectorAll("[data-next]").forEach(b=>b.addEventListener("click",()=>{const required=[...pages[current-1].querySelectorAll("[required]")];if(required.some(el=>!el.reportValidity()))return;showPage(Math.min(3,current+1))}));
 document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>showPage(Math.max(1,current-1))));
@@ -68,6 +77,8 @@ const DEMO_STORAGE_KEY="dih_demo_intake_submissions_v1";
 document.getElementById("intakeForm").addEventListener("submit",e=>{
   e.preventDefault();
   if(!document.getElementById("ack").checked){document.getElementById("ack").reportValidity();return;}
+  if(!document.getElementById("signatureIntent").checked){document.getElementById("signatureIntent").reportValidity();return;}
+  if(!document.getElementById("signatureName").value.trim()){document.getElementById("signatureName").reportValidity();return;}
   const value=id=>document.getElementById(id).value.trim();
   const submission={
     id:"DIH-DEMO-"+Date.now().toString(36).toUpperCase(),
@@ -79,7 +90,8 @@ document.getElementById("intakeForm").addEventListener("submit",e=>{
     address:value("address"),city:value("city"),zip:value("zip"),
     reason:value("reason"),medications:value("meds"),allergies:value("allergies"),
     primaryCare:value("primary"),insurance:value("insurance"),
-    source:"Patient intake demo"
+    source:"Patient intake demo",
+    documents:[{documentType:"notice_of_privacy_practices_acknowledgment_demo",documentName:"Notice of Privacy Practices — demonstration placeholder",documentVersion:"DEMO-NPP-0.1",acknowledgedAt:new Date().toISOString(),acknowledgmentText:"Patient acknowledged viewing the demonstration placeholder; this is not a clinic NPP.",signatureName:value("signatureName"),signatureIntent:document.getElementById("signatureIntent").checked,signatureMethod:"typed_name_demo"}]
   };
   try{
     const existing=JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY)||"[]");
