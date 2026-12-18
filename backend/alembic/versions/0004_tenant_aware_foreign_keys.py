@@ -28,6 +28,10 @@ def upgrade() -> None:
         ["organization_id", "form_id"], ["organization_id", "id"], ondelete="RESTRICT",
     )
 
+    # This backfill is a schema migration performed by the dedicated owner role.
+    # Temporarily disable FORCE RLS so existing rows are not silently hidden.
+    op.execute("ALTER TABLE patient_account_links NO FORCE ROW LEVEL SECURITY")
+    op.execute("ALTER TABLE patient_account_links DISABLE ROW LEVEL SECURITY")
     op.add_column(
         "patient_account_links",
         sa.Column("organization_id", postgresql.UUID(as_uuid=True), nullable=True),
@@ -51,6 +55,22 @@ def upgrade() -> None:
         ["organization_id", "patient_id"], ["organization_id", "id"], ondelete="RESTRICT",
     )
     op.create_index("ix_patient_account_links_org", "patient_account_links", ["organization_id"])
+    op.execute("DROP POLICY IF EXISTS patient_account_link_tenant_isolation ON patient_account_links")
+    op.execute("ALTER TABLE patient_account_links ENABLE ROW LEVEL SECURITY")
+    op.execute("ALTER TABLE patient_account_links FORCE ROW LEVEL SECURITY")
+    op.execute(
+        """
+        CREATE POLICY patient_account_link_tenant_isolation ON patient_account_links
+        USING (
+            organization_id =
+            NULLIF(current_setting('app.current_organization_id', true), '')::uuid
+        )
+        WITH CHECK (
+            organization_id =
+            NULLIF(current_setting('app.current_organization_id', true), '')::uuid
+        )
+        """
+    )
 
 
 def downgrade() -> None:
