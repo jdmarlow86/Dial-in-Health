@@ -1,7 +1,14 @@
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, UniqueConstraint
+from sqlalchemy import (
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Index,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -34,8 +41,7 @@ class OrganizationMembership(Base):
     organization_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False
     )
-    # OIDC issuer + subject is the stable external identity; no local password storage.
-    account_subject: Mapped[str] = mapped_column(String(255), nullable=False)
+    account_subject: Mapped[str] = mapped_column(String(1024), nullable=False)
     role: Mapped[str] = mapped_column(String(40), nullable=False)
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="invited")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
@@ -45,6 +51,7 @@ class Patient(Base):
     __tablename__ = "patients"
     __table_args__ = (
         UniqueConstraint("organization_id", "medical_record_number", name="uq_patient_org_mrn"),
+        UniqueConstraint("organization_id", "id", name="uq_patients_org_id"),
         Index("ix_patients_organization", "organization_id"),
     )
 
@@ -63,14 +70,21 @@ class PatientAccountLink(Base):
     __tablename__ = "patient_account_links"
     __table_args__ = (
         UniqueConstraint("patient_id", "account_subject", name="uq_patient_account_subject"),
+        ForeignKeyConstraint(
+            ["organization_id", "patient_id"],
+            ["patients.organization_id", "patients.id"],
+            name="fk_patient_account_link_patient_same_org",
+            ondelete="RESTRICT",
+        ),
         Index("ix_patient_account_subject", "account_subject"),
+        Index("ix_patient_account_links_org", "organization_id"),
     )
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
-    patient_id: Mapped[UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("patients.id", ondelete="RESTRICT"), nullable=False
+    organization_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False
     )
-    # Subject must come from the separately configured patient OIDC realm.
+    patient_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     account_subject: Mapped[str] = mapped_column(String(255), nullable=False)
     verification_status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -79,7 +93,10 @@ class PatientAccountLink(Base):
 
 class IntakeForm(Base):
     __tablename__ = "intake_forms"
-    __table_args__ = (Index("ix_intake_forms_org_status", "organization_id", "status"),)
+    __table_args__ = (
+        Index("ix_intake_forms_org_status", "organization_id", "status"),
+        UniqueConstraint("organization_id", "id", name="uq_intake_forms_org_id"),
+    )
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
     organization_id: Mapped[UUID] = mapped_column(
@@ -94,19 +111,28 @@ class IntakeForm(Base):
 
 class IntakeSubmission(Base):
     __tablename__ = "intake_submissions"
-    __table_args__ = (Index("ix_submissions_org_status_created", "organization_id", "status", "created_at"),)
+    __table_args__ = (
+        Index("ix_submissions_org_status_created", "organization_id", "status", "created_at"),
+        ForeignKeyConstraint(
+            ["organization_id", "patient_id"],
+            ["patients.organization_id", "patients.id"],
+            name="fk_submission_patient_same_org",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "form_id"],
+            ["intake_forms.organization_id", "intake_forms.id"],
+            name="fk_submission_form_same_org",
+            ondelete="RESTRICT",
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
     organization_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False
     )
-    patient_id: Mapped[UUID | None] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("patients.id", ondelete="RESTRICT"), nullable=True
-    )
-    form_id: Mapped[UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("intake_forms.id", ondelete="RESTRICT"), nullable=False
-    )
-    # Placeholder for a future encrypted/validated response storage strategy.
+    patient_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    form_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     responses: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="submitted")
     submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
@@ -125,5 +151,4 @@ class AuditEvent(Base):
     resource_type: Mapped[str] = mapped_column(String(80), nullable=False)
     resource_id: Mapped[str] = mapped_column(String(80), nullable=False)
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
-    # Do not place patient form contents, credentials, tokens, or other secrets in audit metadata.
     metadata_json: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
