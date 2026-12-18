@@ -1,37 +1,37 @@
 # Dial-In Health API foundation
 
-This is an early development scaffold, not a production healthcare service.
+Development scaffold only. Do not use for real patient information.
 
 ## Included
 
-- FastAPI application with liveness and database-readiness endpoints.
-- SQLAlchemy 2 models for organizations, workforce memberships, patients, intake forms, submissions, and audit events.
-- PostgreSQL connection configuration through environment variables.
-- Dockerfile and root-level local Docker Compose configuration.
+- FastAPI liveness and database-readiness endpoints.
+- SQLAlchemy models and initial Alembic schema migration.
+- Separate patient and workforce OIDC JWT verification dependencies.
+- Minimal identity introspection endpoints. No patient records or intake data endpoints exist.
 
-## Run locally
+## Local development
 
-From the repository root:
+From repository root:
 
 ```bash
 docker compose up --build
 ```
 
-Then check:
+After installing backend requirements, from `backend/` run:
 
-- `http://localhost:8000/health/live`
-- `http://localhost:8000/health/ready`
-- `http://localhost:8000/docs`
+```bash
+alembic upgrade head
+pytest
+```
 
-The database is for local development only. The Compose credentials are intentionally local-only and must never be reused in a hosted environment.
+API docs: `http://localhost:8000/docs`.
 
-## Current limitations
+## Identity provider configuration
 
-- No authentication or authorization is implemented.
-- No patient-data API routes are implemented.
-- No database migrations have been generated or applied.
-- No tenant Row-Level Security policies have been installed.
-- No encryption-at-application-layer or protected document storage is configured.
-- No PHI should be entered, imported, or stored.
+Configure independent trusted providers using the variables in `.env.example`. Patient and workforce realms each require a distinct issuer, audience, and JWKS endpoint. Tokens are verified for RS256 signature, issuer, audience, expiration, and subject. JWKS URLs must be controlled by deployment configuration.
 
-The SQLAlchemy models are an initial domain sketch. Before handling real data, add reviewed migrations, tenant isolation policies, validated identity integration, access controls, audit protections, backups, security testing, and a documented HIPAA risk analysis with appropriate vendor agreements.
+The identity routes return only verified realm and subject. A valid workforce token does not by itself grant clinic access; organization membership and role checks are a separate authorization step.
+
+## Not production-ready
+
+Provider login flows, membership authorization, PostgreSQL Row-Level Security, audit write protections, encryption, backups, security monitoring, incident response, and deployment controls remain outstanding. The initial migration must be tested against disposable PostgreSQL and reviewed before use. No PHI should be entered or stored. This project is not represented as HIPAA compliant.
