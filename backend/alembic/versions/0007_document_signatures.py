@@ -75,7 +75,11 @@ def upgrade() -> None:
     op.execute("""
         CREATE POLICY clinic_documents_tenant ON clinic_documents
         USING (organization_id = NULLIF(current_setting('app.current_organization_id', true), '')::uuid
-          AND current_setting('app.access_mode', true) = 'workforce')
+          AND (current_setting('app.access_mode', true) = 'workforce'
+            OR (current_setting('app.access_mode', true) = 'patient'
+              AND EXISTS (SELECT 1 FROM clinic_document_versions v
+                WHERE v.organization_id = clinic_documents.organization_id
+                  AND v.document_id = clinic_documents.id AND v.status = 'published'))))
         WITH CHECK (organization_id = NULLIF(current_setting('app.current_organization_id', true), '')::uuid
           AND current_setting('app.access_mode', true) = 'workforce')
     """)
