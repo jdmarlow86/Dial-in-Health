@@ -20,7 +20,17 @@ TENANT_TABLES = (
 
 
 def upgrade() -> None:
-    # Production app role must not be superuser or have BYPASSRLS.
+    # Organization lookup is restricted to the explicitly selected organization.
+    op.execute("ALTER TABLE organizations ENABLE ROW LEVEL SECURITY")
+    op.execute("ALTER TABLE organizations FORCE ROW LEVEL SECURITY")
+    op.execute(
+        """
+        CREATE POLICY organization_self_scope ON organizations
+        USING (id = NULLIF(current_setting('app.current_organization_id', true), '')::uuid)
+        WITH CHECK (id = NULLIF(current_setting('app.current_organization_id', true), '')::uuid)
+        """
+    )
+
     for table in TENANT_TABLES:
         op.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
         op.execute(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY")
@@ -38,7 +48,6 @@ def upgrade() -> None:
             """
         )
 
-    # Linked patient accounts inherit scope from the RLS-protected patient row.
     op.execute("ALTER TABLE patient_account_links ENABLE ROW LEVEL SECURITY")
     op.execute("ALTER TABLE patient_account_links FORCE ROW LEVEL SECURITY")
     op.execute(
@@ -49,7 +58,6 @@ def upgrade() -> None:
         """
     )
 
-    # Prevent row-level edits/deletions and table truncation by ordinary app sessions.
     op.execute(
         """
         CREATE FUNCTION reject_audit_event_mutation()
@@ -87,4 +95,6 @@ def downgrade() -> None:
         op.execute(f"DROP POLICY IF EXISTS tenant_isolation ON {table}")
         op.execute(f"ALTER TABLE {table} NO FORCE ROW LEVEL SECURITY")
         op.execute(f"ALTER TABLE {table} DISABLE ROW LEVEL SECURITY")
-    
+    op.execute("DROP POLICY IF EXISTS organization_self_scope ON organizations")
+    op.execute("ALTER TABLE organizations NO FORCE ROW LEVEL SECURITY")
+    op.execute("ALTER TABLE organizations DISABLE ROW LEVEL SECURITY")
