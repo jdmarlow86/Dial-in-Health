@@ -1,7 +1,7 @@
 import pytest
 from fastapi import HTTPException
 
-from app.api.intake_schemas import IntakeField, IntakeFormCreate
+from app.api.intake_schemas import IntakeField, IntakeFormCreate, IntakeMessageCreate, PatientIntakeReply
 from app.services.intake import validate_responses
 
 
@@ -47,3 +47,15 @@ def test_submission_validates_select_options_and_boolean_types():
     validate_responses(fields, {"visit_type": "New", "consent": True})
     with pytest.raises(HTTPException):
         validate_responses(fields, {"visit_type": "Other", "consent": "yes"})
+
+
+def test_intake_message_rejects_blank_content():
+    with pytest.raises(ValueError):
+        IntakeMessageCreate.model_validate({"body": "   "})
+
+
+def test_patient_reply_rejects_blank_content_and_unknown_fields():
+    with pytest.raises(ValueError):
+        PatientIntakeReply.model_validate({"body": "  "})
+    with pytest.raises(ValueError):
+        PatientIntakeReply.model_validate({"body": "Thanks", "organization_id": "other-clinic"})
