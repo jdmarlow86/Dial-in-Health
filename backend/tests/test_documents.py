@@ -32,7 +32,7 @@ def test_document_models_use_tenant_scoped_identity():
 def test_document_routes_are_registered():
     from app.main import app
 
-    paths = {route.path for route in app.routes}
+    paths = set(app.openapi()["paths"])
     assert "/clinic/documents/versions" in paths
     assert "/clinic/documents" in paths
     assert "/clinic/documents/versions/{version_id}/publish" in paths
