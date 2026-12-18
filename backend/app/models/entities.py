@@ -112,7 +112,7 @@ class IntakeForm(Base):
 class IntakeSubmission(Base):
     __tablename__ = "intake_submissions"
     __table_args__ = (
-        Index("ix_submissions_org_status_created", "organization_id", "status", "created_at"),
+        Index("ix_submissions_org_status_submitted", "organization_id", "status", "submitted_at"),
         ForeignKeyConstraint(
             ["organization_id", "patient_id"],
             ["patients.organization_id", "patients.id"],
