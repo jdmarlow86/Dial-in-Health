@@ -1,8 +1,9 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
@@ -10,6 +11,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -184,14 +186,14 @@ class ClinicDocumentVersion(Base):
         UniqueConstraint("organization_id", "id", name="uq_clinic_document_versions_org_id"),
         UniqueConstraint("organization_id", "document_id", "version_label", name="uq_clinic_document_version_label"),
         Index("ix_clinic_document_versions_current", "organization_id", "document_id", "status"),
-        Index("uq_clinic_document_one_published", "organization_id", "document_id", unique=True, postgresql_where=(status == "published")),
+        Index("uq_clinic_document_one_published", "organization_id", "document_id", unique=True, postgresql_where=text("status = 'published'")),
     )
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
     organization_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False)
     document_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     version_label: Mapped[str] = mapped_column(String(40), nullable=False)
-    effective_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    effective_date: Mapped[date] = mapped_column(Date, nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="draft")
     created_by: Mapped[str] = mapped_column(String(1024), nullable=False)
