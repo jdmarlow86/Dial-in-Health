@@ -14,10 +14,22 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def _set_scope(conn, organization_id):
+def _set_scope(conn, organization_id, mode="workforce", patient_id=None, account_subject=None):
     conn.execute(
         text("SELECT set_config('app.current_organization_id', :org, true)"),
         {"org": str(organization_id)},
+    )
+    conn.execute(
+        text("SELECT set_config('app.access_mode', :mode, true)"),
+        {"mode": mode},
+    )
+    conn.execute(
+        text("SELECT set_config('app.current_patient_id', :patient, true)"),
+        {"patient": str(patient_id) if patient_id else ""},
+    )
+    conn.execute(
+        text("SELECT set_config('app.current_account_subject', :subject, true)"),
+        {"subject": account_subject or ""},
     )
 
 
