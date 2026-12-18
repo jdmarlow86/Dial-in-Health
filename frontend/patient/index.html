@@ -1,68 +1,241 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d4b">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d4b">
 <title>Patient Portal | Dial-In Health</title>
 <style>
-:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203b47;background:#f4f8f8;font-synthesis:none;--green:#17634e;--deep:#123d4b;--muted:#71838b;--line:#dce7e8}*{box-sizing:border-box}body{margin:0}.bar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1120px)/2))}.brand{display:flex;align-items:center;gap:11px;font-weight:800;color:var(--deep)}.logo{width:38px;height:38px;border-radius:12px;background:#e3f2ed;color:var(--green);display:grid;place-items:center;font-size:22px}.bar small{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top:2px}.pill{border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:#60747c;font-size:12px}.layout{max-width:1120px;margin:0 auto;padding:38px 22px 60px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:32px}.side{padding-top:8px}.clinic{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;margin-bottom:20px}.clinic b{display:block;font-size:14px}.clinic span{color:var(--muted);font-size:12px}.nav{display:grid;gap:5px}.nav a{padding:11px 13px;border-radius:10px;text-decoration:none;color:#657981;font-size:14px}.nav a.active{background:#e6f2ee;color:var(--green);font-weight:700}.help{margin-top:28px;padding:16px;border-radius:14px;background:#eaf2f3;color:#45616b;font-size:12px;line-height:1.55}.content{min-width:0}.kicker{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.heading h1{font-size:32px;letter-spacing:-.04em;margin:8px 0}.sub{color:var(--muted);line-height:1.6;margin:0 0 24px}.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:22px;margin-bottom:18px;box-shadow:0 8px 25px #173b4707}.progress-head{display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:700}.progress{height:7px;background:#eaf0f1;border-radius:9px;margin-top:13px;overflow:hidden}.progress span{display:block;width:40%;height:100%;background:#3a987b;border-radius:9px}.steps{display:flex;gap:8px;margin:18px 0 22px;flex-wrap:wrap}.step{font-size:11px;padding:7px 10px;border-radius:20px;background:#f0f4f4;color:#72838a}.step.current{background:#e4f2ed;color:#17634e;font-weight:700}.form-title{font-size:18px;margin:0 0 5px}.hint{font-size:13px;color:var(--muted);margin:0 0 20px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:grid;gap:7px}.field.full{grid-column:1/-1}label{font-size:12px;font-weight:700;color:#405963}input,select,textarea{width:100%;border:1px solid #cfdddf;border-radius:9px;padding:11px 12px;font:inherit;font-size:14px;color:#243f4b;background:#fff;outline:none}input:focus,select:focus,textarea:focus{border-color:#3a987b;box-shadow:0 0 0 3px #3a987b20}textarea{min-height:86px;resize:vertical}.actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px}.btn{border:0;border-radius:10px;padding:11px 17px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.primary{background:var(--green);color:#fff}.secondary{background:#edf3f3;color:#45616b}.primary:hover{background:#104b3b}.check{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:#5f737c;line-height:1.5;margin-top:15px}.check input{width:auto;margin-top:2px}.banner{background:#fff8e8;border:1px solid #ead8ad;color:#78591f;border-radius:12px;padding:12px 14px;font-size:11px;line-height:1.5;margin-bottom:18px}.success{display:none;background:#e8f5ee;border:1px solid #b9dfc9;color:#245d42;border-radius:12px;padding:15px;line-height:1.5;font-size:13px;margin-top:16px}.foot{text-align:center;color:#8a9aa0;font-size:11px;padding:10px}.mobile-nav{display:none}@media(max-width:760px){.layout{display:block;padding:24px 15px}.side{display:none}.bar{padding:0 16px}.layout{max-width:600px}.heading h1{font-size:27px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:17px}.pill{font-size:10px}.mobile-nav{display:block;margin-bottom:18px;color:var(--green);font-size:12px;font-weight:700}}
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203b47;background:#f4f8f8;font-synthesis:none;--green:#17634e;--deep:#123d4b;--muted:#71838b;--line:#dce7e8;--red:#a43d35}
+*{box-sizing:border-box}body{margin:0}.bar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1120px)/2))}.brand{display:flex;align-items:center;gap:11px;font-weight:800;color:var(--deep)}.logo{width:38px;height:38px;border-radius:12px;background:#e3f2ed;color:var(--green);display:grid;place-items:center;font-size:22px}.brand small{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top:2px}.pill{border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:#60747c;font-size:12px}.layout{max-width:1120px;margin:0 auto;padding:38px 22px 60px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:32px}.side{padding-top:8px}.clinic,.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px;margin-bottom:18px}.clinic b{display:block;font-size:14px}.clinic span{color:var(--muted);font-size:12px}.nav{display:grid;gap:5px}.nav a{padding:11px 13px;border-radius:10px;text-decoration:none;color:#657981;font-size:14px}.nav a.active{background:#e6f2ee;color:var(--green);font-weight:700}.help{margin-top:28px;padding:16px;border-radius:14px;background:#eaf2f3;color:#45616b;font-size:12px;line-height:1.55}.content{min-width:0}.kicker{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.heading h1{font-size:32px;letter-spacing:-.04em;margin:8px 0}.sub{color:var(--muted);line-height:1.6;margin:0 0 24px}.card{padding:22px;box-shadow:0 8px 25px #173b4707}.card h2{font-size:18px;margin:0 0 6px}.hint{font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 18px}.banner,.notice{border-radius:12px;padding:13px 15px;font-size:12px;line-height:1.55;margin-bottom:18px}.banner{background:#fff8e8;border:1px solid #ead8ad;color:#78591f}.notice{background:#edf5f4;border:1px solid #d5e7e2;color:#365c53}.notice.error{background:#fff0ef;border-color:#f0d0cc;color:#8a342e}.notice.success{background:#e8f5ee;border-color:#b9dfc9;color:#245d42}.hidden{display:none!important}.btn{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:#edf3f3;color:#45616b}.btn:disabled{opacity:.55;cursor:wait}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.field{display:grid;gap:7px;margin-bottom:14px}.field label{font-size:12px;font-weight:700;color:#405963}.field input,.field select,.field textarea{width:100%;border:1px solid #cfdddf;border-radius:9px;padding:11px 12px;font:inherit;font-size:14px;color:#243f4b;background:#fff}.field textarea{min-height:90px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid #3a987b20;border-color:#3a987b}.connect-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form-list,.history{display:grid;gap:10px}.form-item,.history-item{border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;align-items:center;justify-content:space-between;gap:14px}.form-item h3,.history-item b{font-size:14px;margin:0 0 4px}.form-item p,.history-item small{font-size:12px;color:var(--muted);margin:0}.status{font-size:11px;font-weight:700;border-radius:20px;background:#edf3f3;padding:6px 9px;color:#536c74;white-space:nowrap}.status.submitted,.status.accepted{background:#e5f3eb;color:#286246}.status.needs_information{background:#fff4df;color:#805b19}.status.closed{background:#f0f1f2;color:#66747a}.question{padding:13px 0;border-bottom:1px solid #edf1f1}.question:last-child{border:0}.question label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}.required{color:#a43d35}.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px;background:#f7f9f9;border-radius:12px}.foot{text-align:center;color:#8a9aa0;font-size:11px;padding:10px}.mobile-nav{display:none}details{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:#62777f;font-size:12px;font-weight:700}
+@media(max-width:760px){.layout{display:block;padding:24px 15px}.side{display:none}.bar{padding:0 16px}.heading h1{font-size:27px}.card{padding:17px}.mobile-nav{display:block;margin-bottom:18px;color:var(--green);font-size:12px;font-weight:700}.connect-grid{grid-template-columns:1fr}.form-item,.history-item{align-items:flex-start;flex-direction:column}.form-item .btn{width:100%}}
 </style>
 </head>
 <body>
-<header class="bar"><div class="brand"><div class="logo">+</div><div>Dial-In Health<small>Patient portal</small></div></div><span class="pill">DEMO · Not signed in</span></header>
+<header class="bar"><div class="brand"><div class="logo">+</div><div>Dial-In Health<small>Patient portal</small></div></div><span class="pill" id="connectionPill">Not connected</span></header>
 <div class="layout">
-<aside class="side"><div class="clinic"><b>Community Care Clinic</b><span>Sample clinic · Demo tenant</span></div><nav class="nav"><a class="active" href="#intake">◷ &nbsp; My intake</a><a href="#intake">▤ &nbsp; Forms</a><a href="#help">? &nbsp; Help & contact</a></nav><div class="help" id="help"><strong>Need assistance?</strong><br>Contact your clinic directly if you have questions about registration. This demonstration does not send messages.</div></aside>
-<main class="content" id="intake">
-<div class="mobile-nav">COMMUNITY CARE CLINIC &nbsp; / &nbsp; PATIENT INTAKE</div>
-<div class="banner"><strong>Demonstration screen.</strong> Use fictional information only. Nothing entered here is transmitted, saved, or connected to a clinic.</div>
-<div class="heading"><div><div class="kicker">Patient intake</div><h1>Let's get you started.</h1></div><span class="pill">Step 1 of 3</span></div>
-<p class="sub">A few details help the care team prepare for your visit. You can review your answers before submitting.</p>
-<section class="card">
-<div class="progress-head"><span>Registration progress</span><span id="progressText">1 of 3 sections</span></div><div class="progress"><span id="progressBar"></span></div>
-<div class="steps"><span class="step current" id="s1">1 · About you</span><span class="step" id="s2">2 · Health background</span><span class="step" id="s3">3 · Review</span></div>
-<form id="intakeForm">
-<section class="page" data-page="1">
-<h2 class="form-title">Personal information</h2><p class="hint">Tell us how to identify and contact you. All fields are sample-only.</p>
-<div class="fields">
-<div class="field"><label for="first">First name</label><input id="first" placeholder="e.g. Taylor" required></div>
-<div class="field"><label for="last">Last name</label><input id="last" placeholder="e.g. Morgan" required></div>
-<div class="field"><label for="dob">Date of birth</label><input id="dob" type="date" required></div>
-<div class="field"><label for="phone">Phone number</label><input id="phone" type="tel" placeholder="(555) 010-1234" required></div>
-<div class="field full"><label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com"></div>
-<div class="field full"><label for="address">Street address</label><input id="address" placeholder="123 Example Street"></div>
-<div class="field"><label for="city">City</label><input id="city" placeholder="City"></div>
-<div class="field"><label for="zip">ZIP code</label><input id="zip" inputmode="numeric" placeholder="00000"></div>
+<aside class="side"><div class="clinic"><b>Patient workspace</b><span id="clinicLabel">Clinic not selected</span></div><nav class="nav"><a class="active" href="#available">▤ &nbsp; Available forms</a><a href="#history">◷ &nbsp; My submissions</a><a href="#help">? &nbsp; Help & contact</a></nav><div class="help" id="help"><strong>Need assistance?</strong><br>Contact your clinic directly if you need help accessing your patient account or completing an intake form.</div></aside>
+<main class="content">
+<div class="mobile-nav">DIAL-IN HEALTH &nbsp; / &nbsp; PATIENT PORTAL</div>
+<div class="banner"><strong>Development prototype.</strong> Use synthetic information only. This portal is not approved for real patient data or clinical use. Patient sign-in must be supplied by a configured OIDC identity provider.</div>
+<div class="heading"><div><div class="kicker">Patient workspace</div><h1>Welcome.</h1></div><span class="pill" id="sessionLabel">Session not connected</span></div>
+<p class="sub">Review the forms your clinic has made available, complete them at your own pace, and check the status of submissions.</p>
+
+<section class="card" id="connectionCard">
+<h2>Connect to your clinic</h2><p class="hint">The patient identity provider is not configured in this development environment. For local synthetic-data testing only, you can connect with a temporary access token issued by a test OIDC provider.</p>
+<div id="connectionMessage" class="notice">No connection has been established. Your information will not be sent until a valid connection is active.</div>
+<div id="developerConnection" class="hidden">
+<div class="connect-grid">
+<div class="field"><label for="apiUrl">API base URL</label><input id="apiUrl" type="url" value="http://localhost:8000" autocomplete="url"></div>
+<div class="field"><label for="organizationId">Clinic organization ID</label><input id="organizationId" placeholder="UUID from your test clinic"></div>
+<div class="field" style="grid-column:1/-1"><label for="accessToken">Temporary patient access token</label><input id="accessToken" type="password" placeholder="Paste a test OIDC access token" autocomplete="off"></div>
 </div>
-<div class="actions"><span></span><button class="btn primary" type="button" data-next>Continue →</button></div>
-</section>
-<section class="page" data-page="2" hidden>
-<h2 class="form-title">Health background</h2><p class="hint">These optional demonstration questions illustrate the intake experience.</p>
-<div class="fields">
-<div class="field full"><label for="reason">What brings you to the clinic?</label><textarea id="reason" placeholder="Briefly describe the reason for your visit."></textarea></div>
-<div class="field full"><label for="meds">Current medications</label><textarea id="meds" placeholder="List medications, or leave blank if none."></textarea></div>
-<div class="field full"><label for="allergies">Known allergies</label><textarea id="allergies" placeholder="List allergies, or enter 'None known'."></textarea></div>
-<div class="field"><label for="primary">Primary care provider</label><input id="primary" placeholder="Provider name"></div>
-<div class="field"><label for="insurance">Insurance status</label><select id="insurance"><option value="">Choose one</option><option>Private insurance</option><option>Medicare</option><option>Medicaid</option><option>Self-pay</option><option>Other</option></select></div>
+<p class="hint">The token stays in page memory and is cleared when you disconnect or reload. Do not use a real patient account or a production token here.</p>
+<button class="btn primary" id="connectButton" type="button">Connect to test clinic</button>
 </div>
-<div class="actions"><button class="btn secondary" type="button" data-back>← Back</button><button class="btn primary" type="button" data-next>Review →</button></div>
+<div id="providerConnection" class="hidden"><p class="hint">Authentication can be provided by the clinic's OIDC integration through <code>window.DIALIN_AUTH.getAccessToken()</code>. No password is collected by this page.</p><button class="btn primary" id="providerConnectButton" type="button">Connect with clinic sign-in</button></div>
+<div class="row" style="margin-top:12px"><button class="btn secondary hidden" id="disconnectButton" type="button">Disconnect</button></div>
+<details id="developerDetails"><summary>Developer connection settings (localhost only)</summary><p class="hint">For local testing against a disposable development database. This section is intentionally unavailable on hosted origins.</p></details>
 </section>
-<section class="page" data-page="3" hidden>
-<h2 class="form-title">Review and acknowledge</h2><p class="hint">This is a local demonstration confirmation. No information will be sent or stored.</p>
-<div id="review" style="background:#f5f8f8;border-radius:12px;padding:15px;font-size:13px;line-height:1.8;color:#50656e"></div>
-<label class="check"><input id="ack" type="checkbox" required><span>I understand this is a demonstration only and that no real patient information should be entered.</span></label>
-<div class="actions"><button class="btn secondary" type="button" data-back>← Back</button><button class="btn primary" type="submit">Complete demo</button></div>
-<div class="success" id="success"><strong>Demo completed.</strong><br>Your sample intake flow is complete. No data was transmitted or saved. In a production version, the clinic would receive the submission through a secure, authenticated workflow.</div>
+
+<section class="card" id="available">
+<div class="row" style="justify-content:space-between"><div><h2>Available intake forms</h2><p class="hint">Forms published by your clinic appear here.</p></div><button class="btn secondary" id="refreshForms" type="button" disabled>Refresh</button></div>
+<div id="formsMessage" class="empty">Connect to your clinic to load available forms.</div><div id="formList" class="form-list"></div>
 </section>
-</form>
+
+<section class="card hidden" id="formCard">
+<div class="row" style="justify-content:space-between"><div><div class="kicker">Clinic form</div><h2 id="activeFormTitle">Intake form</h2></div><span class="pill" id="formVersion"></span></div>
+<p class="hint">Answer the questions below. Required questions are marked with an asterisk. Your answers are sent securely to the configured API when you submit.</p>
+<form id="dynamicForm"><div id="dynamicFields"></div><div class="row" style="justify-content:space-between;margin-top:20px"><button class="btn secondary" type="button" id="cancelForm">Back to forms</button><button class="btn primary" type="submit" id="submitForm">Review and submit</button></div></form>
+<div id="submitMessage" class="notice hidden" role="status" aria-live="polite"></div>
 </section>
-<div class="foot">Dial-In Health · A Dial-In Consulting prototype · Not for clinical use</div>
+
+<section class="card" id="history">
+<div class="row" style="justify-content:space-between"><div><h2>My submissions</h2><p class="hint">Check the latest status of forms you've sent to this clinic.</p></div><button class="btn secondary" id="refreshHistory" type="button" disabled>Refresh</button></div>
+<div id="historyMessage" class="empty">Connect to your clinic to view your submissions.</div><div id="historyList" class="history"></div>
+</section>
+<div class="foot">Dial-In Health · A Dial-In Consulting prototype · Synthetic data only · Not for clinical use</div>
 </main>
 </div>
 <script>
-const pages=[...document.querySelectorAll(".page")];let current=1;
-function showPage(n){current=n;pages.forEach(p=>p.hidden=Number(p.dataset.page)!==n);[1,2,3].forEach(i=>{document.getElementById("s"+i).classList.toggle("current",i===n)});document.getElementById("progressText").textContent=n+" of 3 sections";document.getElementById("progressBar").style.width=(n===1?33:n===2?66:100)+"%";if(n===3){const val=id=>document.getElementById(id).value||"Not provided";document.getElementById("review").innerHTML="<strong>Sample review</strong><br>Name: "+escapeText(val("first")+" "+val("last"))+"<br>Date of birth: "+escapeText(val("dob"))+"<br>Phone: "+escapeText(val("phone"))+"<br>Email: "+escapeText(val("email"))+"<br>Reason for visit: "+escapeText(val("reason"))+"<br>Insurance: "+escapeText(val("insurance"))}document.getElementById("success").style.display="none"}
-function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-document.querySelectorAll("[data-next]").forEach(b=>b.addEventListener("click",()=>{const required=[...pages[current-1].querySelectorAll("[required]")];if(required.some(el=>!el.reportValidity()))return;showPage(Math.min(3,current+1))}));
-document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>showPage(Math.max(1,current-1))));
-document.getElementById("intakeForm").addEventListener("submit",e=>{e.preventDefault();if(document.getElementById("ack").checked)document.getElementById("success").style.display="block"});
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const state = { apiBase:"", organizationId:"", token:"", forms:[], activeForm:null, busy:false };
+const isLocal = ["localhost","127.0.0.1","::1"].includes(location.hostname);
+const config = window.DIALIN_CONFIG || {};
+const auth = window.DIALIN_AUTH || null;
+
+if (isLocal) {
+  $("developerConnection").classList.remove("hidden");
+  $("developerDetails").open = true;
+  $("developerDetails").appendChild($("developerConnection"));
+} else {
+  $("providerConnection").classList.remove("hidden");
+  $("developerDetails").remove();
+}
+if (config.apiBaseUrl) $("apiUrl").value = config.apiBaseUrl;
+if (config.organizationId) $("organizationId").value = config.organizationId;
+
+function message(id, text, kind="notice") {
+  const el=$(id); el.textContent=text; el.className=kind;
+}
+function setConnected(connected) {
+  $("connectionPill").textContent=connected?"Connected":"Not connected";
+  $("sessionLabel").textContent=connected?"Clinic session active":"Session not connected";
+  $("clinicLabel").textContent=connected?"Clinic "+state.organizationId.slice(0,8)+"…":"Clinic not selected";
+  $("disconnectButton").classList.toggle("hidden",!connected);
+  $("refreshForms").disabled=!connected; $("refreshHistory").disabled=!connected;
+}
+function validApiUrl(raw) {
+  const u=new URL(raw);
+  if (u.protocol!=="https:" && !(isLocal && ["localhost","127.0.0.1"].includes(u.hostname) && u.protocol==="http:")) throw new Error("Use HTTPS for remote APIs. HTTP is allowed only for localhost development.");
+  return u.toString().replace(/\/$/,"");
+}
+async function accessToken() {
+  if (state.token) return state.token;
+  if (auth && typeof auth.getAccessToken==="function") {
+    const token=await auth.getAccessToken();
+    if (typeof token==="string" && token.trim()) return token;
+  }
+  throw new Error("No patient sign-in token is available. Configure the clinic OIDC sign-in first.");
+}
+async function api(path, options={}) {
+  const token=await accessToken();
+  const response=await fetch(state.apiBase+path,{
+    ...options,
+    headers:{
+      "Authorization":"Bearer "+token,
+      "X-Organization-ID":state.organizationId,
+      ...(options.body?{"Content-Type":"application/json"}:{}),
+      ...(options.headers||{})
+    }
+  });
+  const raw=await response.text();
+  let data={};
+  try { data=raw?JSON.parse(raw):{}; } catch { data={detail:raw}; }
+  if (!response.ok) {
+    const detail=typeof data.detail==="string"?data.detail:"The request could not be completed.";
+    throw new Error(detail+" (HTTP "+response.status+")");
+  }
+  return data;
+}
+function clearChildren(node){while(node.firstChild)node.removeChild(node.firstChild)}
+function element(tag, className, text) {
+  const node=document.createElement(tag);
+  if(className)node.className=className;
+  if(text!==undefined)node.textContent=text;
+  return node;
+}
+function setBusy(value){state.busy=value;$("connectButton").disabled=value;$("providerConnectButton").disabled=value;$("submitForm").disabled=value}
+async function connect(apiBase, orgId, token) {
+  try {
+    state.apiBase=validApiUrl(apiBase);
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orgId)) throw new Error("Enter a valid clinic organization UUID.");
+    state.organizationId=orgId; state.token=token||"";
+    setBusy(true);
+    await api("/patient/intake/forms");
+    setConnected(true);
+    message("connectionMessage","Connected. Your clinic's active forms are ready to load.","notice success");
+    await Promise.all([loadForms(),loadHistory()]);
+  } catch(error) {
+    state.token="";
+    setConnected(false);
+    message("connectionMessage",error.message,"notice error");
+  } finally {setBusy(false);}
+}
+async function loadForms() {
+  $("formList").replaceChildren(); message("formsMessage","Loading forms…","empty");
+  try {
+    state.forms=await api("/patient/intake/forms");
+    if(!state.forms.length){message("formsMessage","Your clinic has no active intake forms available right now.","empty");return;}
+    $("formsMessage").classList.add("hidden");
+    state.forms.forEach(form=>{
+      const item=element("div","form-item"), left=element("div");
+      left.append(element("h3","",form.name),element("p","","Version "+form.version));
+      const button=element("button","btn primary","Open form");button.type="button";button.addEventListener("click",()=>openForm(form.id));
+      item.append(left,button);$("formList").append(item);
+    });
+  } catch(error){message("formsMessage",error.message,"notice error");}
+}
+async function loadHistory() {
+  $("historyList").replaceChildren();message("historyMessage","Loading submissions…","empty");
+  try {
+    const rows=await api("/patient/intake/submissions");
+    if(!rows.length){message("historyMessage","You haven't submitted any forms to this clinic yet.","empty");return;}
+    $("historyMessage").classList.add("hidden");
+    rows.forEach(row=>{
+      const item=element("div","history-item"),left=element("div");
+      left.append(element("b","","Intake submission"),element("small","",new Date(row.submitted_at).toLocaleString()));
+      const status=element("span","status "+row.status,row.status.replaceAll("_"," "));
+      item.append(left,status);$("historyList").append(item);
+    });
+  } catch(error){message("historyMessage",error.message,"notice error");}
+}
+function makeQuestion(field) {
+  const wrap=element("div","question"),label=element("label","",field.label+(field.required?" *":""));
+  const id="answer_"+field.key;label.htmlFor=id;wrap.append(label);
+  let control;
+  if(field.type==="textarea"){control=document.createElement("textarea");control.maxLength=5000;}
+  else if(field.type==="select"){
+    control=document.createElement("select");
+    control.append(new Option("Choose an option",""));
+    field.options.forEach(option=>control.append(new Option(option,option)));
+  } else if(field.type==="boolean") {
+    const row=element("div","row");control=document.createElement("input");control.type="checkbox";control.style.width="auto";row.append(control,element("span","","Yes"));wrap.append(row);
+  } else {control=document.createElement("input");control.type=field.type==="date"?"date":"text";if(field.type==="text")control.maxLength=500;}
+  control.id=id;control.name=field.key;control.dataset.kind=field.type;
+  if(field.required && field.type!=="boolean")control.required=true;
+  if(field.type!=="boolean")wrap.append(control);
+  return wrap;
+}
+async function openForm(id) {
+  try {
+    const form=await api("/patient/intake/forms/"+encodeURIComponent(id));
+    state.activeForm=form;$("activeFormTitle").textContent=form.name;$("formVersion").textContent="Version "+form.version;
+    clearChildren($("dynamicFields"));
+    form.fields.forEach(field=>$("dynamicFields").append(makeQuestion(field)));
+    $("submitMessage").classList.add("hidden");$("formCard").classList.remove("hidden");
+    $("formCard").scrollIntoView({behavior:"smooth",block:"start"});
+  } catch(error){message("formsMessage",error.message,"notice error");}
+}
+function collectResponses() {
+  const responses={};
+  state.activeForm.fields.forEach(field=>{
+    const control=$("answer_"+field.key);
+    if(field.type==="boolean"){responses[field.key]=control.checked;return;}
+    if(control.value!=="")responses[field.key]=control.value;
+  });
+  return responses;
+}
+$("dynamicForm").addEventListener("submit",async event=>{
+  event.preventDefault();if(!state.activeForm||state.busy)return;
+  const form=event.currentTarget;if(!form.reportValidity())return;
+  try {
+    setBusy(true);
+    const result=await api("/patient/intake/submissions",{method:"POST",body:JSON.stringify({form_id:state.activeForm.id,responses:collectResponses()})});
+    message("submitMessage","Your intake was submitted. Reference: "+result.id+" · Status: "+result.status,"notice success");
+    $("submitMessage").classList.remove("hidden");$("submitForm").classList.add("hidden");
+    await loadHistory();
+  } catch(error){message("submitMessage",error.message,"notice error");$("submitMessage").classList.remove("hidden");}
+  finally{setBusy(false);}
+});
+$("cancelForm").addEventListener("click",()=>{$("formCard").classList.add("hidden");state.activeForm=null;});
+$("connectButton").addEventListener("click",()=>connect($("apiUrl").value.trim(),$("organizationId").value.trim(),$("accessToken").value.trim()));
+$("providerConnectButton").addEventListener("click",async()=>{
+  if(!config.apiBaseUrl||!config.organizationId){message("connectionMessage","The deployment must configure DIALIN_CONFIG with apiBaseUrl and organizationId before sign-in can connect.","notice error");return;}
+  try{await connect(config.apiBaseUrl,config.organizationId,"");}catch{}
+});
+$("disconnectButton").addEventListener("click",()=>{
+  state.token="";state.apiBase="";state.organizationId="";state.forms=[];state.activeForm=null;
+  $("accessToken").value="";$("formList").replaceChildren();$("historyList").replaceChildren();
+  $("formCard").classList.add("hidden");$("formsMessage").className="empty";$("formsMessage").textContent="Connect to your clinic to load available forms.";
+  $("historyMessage").className="empty";$("historyMessage").textContent="Connect to your clinic to view your submissions.";
+  setConnected(false);message("connectionMessage","Disconnected. The temporary access token has been cleared from page memory.","notice");
+});
+$("refreshForms").addEventListener("click",loadForms);$("refreshHistory").addEventListener("click",loadHistory);
+setConnected(false);
+})();
 </script>
-</body></html>
+</body>
+</html>
